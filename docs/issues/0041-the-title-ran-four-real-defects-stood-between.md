@@ -1,12 +1,14 @@
 ---
 id: 41
 title: The title ran for the first time — four sequential real defects stood between the adapter and the first host field
-status: open
+status: resolved
 symptom: S015 was `missing` its whole life because nothing had ever run. This was the first authenticated execution of SLUS_010.40 through psxport's dynarec. It did not boot, and the reason was not one bug but four, in sequence, each of which a test could pass around. All four are now fixed at root cause (the fourth by issue 0042).
 tags: s015,dynarec,run-evidence,product-slot,fallback,platform-hle,projection
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-10-15
 ---
+
+**Resolved 2026-10-15.** The boot runs resident → TITLE → New Game → BATTLE prologue → warped free roam in one run (4:3 recordcheck `mismatched=0` over 8935 fields). Names below predate the restructure: `VagrantRuntime` is now `vagrant::Runtime`, `VagrantContext`/`contextOf` are `vagrant::Session`/`session`, `VagrantFrameDriver` is `vagrant::FrameDriver` (`game/frame/`), and the render-queue producers are deleted.
 
 ## What ran, and how far — the guest's own words
 
@@ -42,12 +44,12 @@ guest state was touched" is a fourth.
 `fallback.calls` was UNMEASURED in this run, not zero. The product aborts inside field 0, before
 `DbgServer::service`, so the live surface could not answer once and the run-end report was never
 reached; the only `fallback` lines printed were shutdown ones carrying `executor_calls=0`, which means
-"[quote removed]". Issue 0042 superseded this with a real reading.
+"the instrument never ran". Issue 0042 superseded this with a real reading.
 
 The link check was also a false negative here: it looked for the three symbols of the interpreter
 psxport RETIRED, while the product links Lightrec's own per-block interpreter, which the architecture
 keeps for bounded accounted fallback. `tools/verify.py` now reports that interpreter as present and
-permitted, and names `fallback.calls` as the only number that answers "[quote removed]".
+permitted, and names `fallback.calls` as the only number that answers "is this dynarec-only".
 
 ## NOT established by this issue
 
