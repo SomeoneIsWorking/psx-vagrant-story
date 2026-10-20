@@ -20,7 +20,7 @@ image identity, or chooses a dispatch form, so there is one answer to "how long 
 
 `VagrantRuntime` (`game/runtime/vagrant_runtime.cpp`) composes it, and the framework main runs the
 product through `game/entry/vagrant_catalog.cpp`.
-`tools/launcher/runtime_boundary.py` no longer refuses a product: it provisions the measured inputs,
+`tools/run.py` no longer refuses a product: it provisions the measured inputs,
 configures, builds `vagrant_port`, and launches it.
 
 ## What is established by the contracts, and what each one does NOT establish
@@ -51,7 +51,7 @@ gates were done and the run waited. Issue 0041 records the run itself.
 
 ## Falsifiers
 
-- If a real run reports `fallback.calls > 0` during boot, "[quote removed]"
+- If a real run reports `fallback.calls > 0` during boot, "the adapter executes through the dynarec"
   is false as stated and the product's engine-free claim needs its measured bound.
 - If `ResidentPhase::begin` faults before `kSetVideoMode`, the measured leaf order does not translate
   on Lightrec and the boot phase — not the adapter — is the defect.
