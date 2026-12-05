@@ -24,11 +24,11 @@ def launch(disc: str | None, prepare_only: bool) -> None:
     missing = [str(path) for path in (RESIDENT_IMAGE, OVERLAY_DIRECTORY) if not (ROOT / path).exists()]
     if missing:
         raise ToolError(f"provisioning finished but these measured inputs are still absent: {', '.join(missing)}")
-    build = launcher.build_product(ROOT, "vagrant_port", os.environ)
+    program = launcher.build_product(ROOT, "vagrant_port", os.environ)
     if prepare_only:
         launcher.say("Vagrant Story is built and ready.")
         return
-    launcher.exec_product(build / "vagrant_port", [], player_environment(os.environ, product="vagrant"), ROOT)
+    launcher.exec_product(program, [], player_environment(os.environ, product="vagrant"), ROOT)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
