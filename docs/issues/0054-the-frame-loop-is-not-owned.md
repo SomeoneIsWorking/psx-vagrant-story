@@ -50,3 +50,7 @@ fields.
 - The phases' update and draw still run as guest code inside the overlays; the driver owns the cadence at the replaced
   wait, not the per-frame calls.
 - No console-oracle comparison of the cadence; which n BATTLE passes per scene is not tabulated.
+
+## Transcripts (2026-12-05)
+No user report. The logs show the 2026-10-28 cadence conversion recorded above, and on 2026-12-02 psxport issue 0214
+(open) found this driver begins its logic frame outside `LogicFrame::begin`. Stays open.

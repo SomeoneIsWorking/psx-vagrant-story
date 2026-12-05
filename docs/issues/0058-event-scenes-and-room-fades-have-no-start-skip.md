@@ -23,3 +23,6 @@ The TITLE screens: the publisher logo takes the developer logo's own skip into i
 ## Next
 Find a terminal transition each screen owns: the event script's end opcode for an event scene, step 3 of
 `vs_battle_screenTransitionStep` for a room fade. A screen with none stays unskippable and is listed here.
+
+## Transcripts (2026-12-05)
+Filed by the 2026-11-17 title pass; the logs show no later work on these screens and no user report. Stays open.
