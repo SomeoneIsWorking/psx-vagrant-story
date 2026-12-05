@@ -1,6 +1,14 @@
+---
+id: 0057
+title: Loads wait a frame per poll of the resident disk
+status: resolved
+created: 2026-11-17
+updated: 2026-12-05
+---
+
 # 0057 — Loads wait a frame per poll of the resident disk
 
-Status: partial (2026-11-17). Owner: `game/cd/disk_loads.cpp` (`processCdQueue`, `loadFile`).
+Status (at filing): partial (2026-11-17). Owner: `game/cd/disk_loads.cpp` (`processCdQueue`, `loadFile`).
 
 ## Observed
 New Game shows the NOW LOADING card for over 200 frames before the manor's establishing shot fades in
@@ -35,3 +43,9 @@ is the frames spent polling.
 - The 47 frames include the transition's own fade to black (alpha by `speed` 8 per frame, 32 frames); the rest is
   BATTLE's own per-frame load steps, not traced.
 - The fades of a room transition are the game's; their Start skip is not owned.
+
+## Resolution (2026-12-05)
+
+Root cause and fix are the Cause and Fix sections above; landed in `da5446a` (feat(battle): finish disk loads in the
+asking call). At HEAD `game/cd/disk_loads.cpp` owns `processCdQueue` and `loadFile`. The leftover fade frames are the
+game's own transition, tracked as the Start-skip work of issue 0058.

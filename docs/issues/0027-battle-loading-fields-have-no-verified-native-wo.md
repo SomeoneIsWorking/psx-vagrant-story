@@ -1,12 +1,12 @@
 ---
 id: 27
 title: BATTLE/loading fields have no verified native world producer or picture
-status: investigating
+status: resolved
 symptom: After TITLE transitions to BATTLE, stored 320x224 captures show loading or black fields while only small BATTLE primitive batches are present
 tags: battle,render,native-renderer,widescreen,interpolation,next-boundary
 state_items: S008, S009, S010, S011
 created: 2026-08-26
-updated: 2026-08-27
+updated: 2026-12-05
 ---
 
 ## Established boundary
@@ -46,3 +46,12 @@ code: the title stays inside guest `main`, so a native-frames bound cannot end t
 
 The checkout-local `fps60=1` preference is **not** interpolation evidence: the producers use neutral
 commits and expose no semantic camera/world pass.
+
+## Resolution (2026-12-05)
+
+Cause: the product never installed its declared Record render path, so BATTLE packets never reached a recorded
+picture (issue 0051). Fix: psxport's `Game` constructor installs the title's render path (`render path = record`),
+and the guest's GP0 output is replayed on Record (`b9f1069`, fix(render): Vagrant installs its record path). BATTLE
+rooms are now drawn: issue 0037 shows the room at field 5000 at 4:3 and 16:9 with recordcheck `mismatched=0`, and
+issue 0059 warps through 20 save-point rooms. No separate native world producer is planned; the record replay is the
+picture.

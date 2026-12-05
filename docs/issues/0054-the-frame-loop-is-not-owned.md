@@ -1,6 +1,14 @@
+---
+id: 0054
+title: The frame loop is not owned
+status: open
+created: 2026-10-28
+updated: 2026-12-05
+---
+
 # 0054 — The frame loop is not owned
 
-Status: open, cadence owned (2026-10-28). Owner: `game/frame/frame_driver.cpp:FrameDriver::stepFrame`.
+Status (at filing): open, cadence owned (2026-10-28). Owner: `game/frame/frame_driver.cpp:FrameDriver::stepFrame`.
 
 ## What the code does
 Each step commits the fields of the guest's last wait, then the resident/TITLE/BATTLE phases resume until the guest's

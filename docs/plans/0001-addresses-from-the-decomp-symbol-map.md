@@ -1,3 +1,11 @@
+---
+id: 0001
+title: Addresses from the decomp symbol map
+status: planned
+created: 2026-11-17
+updated: 2026-12-05
+---
+
 # 0001 — Addresses from the decomp symbol map
 
 Goal: the port reads every guest address from `external/rood-reverse` instead of hand-written headers.

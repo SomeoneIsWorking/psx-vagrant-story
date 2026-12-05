@@ -1,11 +1,11 @@
 ---
 id: 38
 title: The projection bodies are read from bytes now, and the 256 was not a clip
-status: open
+status: resolved
 symptom: issue 0037 shipped `BattleProjectionOwner` against four SDK leaves whose bodies were a decompilation reconstruction, refused to widen, and named the reason as a 256-pixel screen rectangle this port "has not read from bytes". The image is provisioned now, so the reconstruction could be checked.
 tags: S008,S010,S011,S015,widescreen,projection,vsync,decomp,bytes
 created: 2026-09-27
-updated: 2026-09-29
+updated: 2026-12-05
 ---
 
 The four leaves' **instruction words** were read out of the SHA-bound images
@@ -83,3 +83,10 @@ claimed here; issue 0039 settles it from the rate-bearing word instead.
 - **The display-mode path (`PutDispEnv` → GP0)** is read only as far as the two coordinate words; the
   `disp.w` resolution-class thresholds (281/353/401/561, 257/289) are measured but not mapped to named
   modes. That mapping is the first RE step for owning the widening.
+
+## Resolution (2026-12-05)
+
+The question this record answers (whether the four projection leaves' reconstructed bodies match the image's bytes)
+is settled by the claim table above. The widening it blocked was not done through the display mode: it ships as the
+record-canvas widening of issue 0037 (`b9f1069`). The leftover RE items under "What remains" (the projection word's
+resting value, the `disp.w` mode mapping) are not defects; widening work continues in 0037.

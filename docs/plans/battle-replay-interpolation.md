@@ -1,3 +1,11 @@
+---
+id: 0060
+title: BATTLE replay interpolation (S011)
+status: in-progress
+created: 2026-11-15
+updated: 2026-12-05
+---
+
 # BATTLE replay interpolation (S011)
 
 The BATTLE logic runs at 30 or 15 fps (`vs_gametime_tickspeed` `0x8005E24C` = 2 or 4 fields, issue 0039), so its

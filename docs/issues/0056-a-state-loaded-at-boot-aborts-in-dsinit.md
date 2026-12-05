@@ -1,6 +1,14 @@
+---
+id: 0056
+title: A state loaded at boot aborts in DsInit
+status: open
+created: 2026-11-14
+updated: 2026-12-05
+---
+
 # 0056 — A state loaded at boot aborts in DsInit
 
-Status: open (2026-11-14). Owner: `game/cd/libds_field.cpp:LibDsField` and the boot's state load.
+Status (at filing): open (2026-11-14). Owner: `game/cd/libds_field.cpp:LibDsField` and the boot's state load.
 
 ## Observed
 A BATTLE state saved over the control channel (`state save`, 20 s after `BATTLE.PRG` loaded on the New Game

@@ -1,11 +1,11 @@
 ---
 id: 39
 title: Vagrant Story presents 2 fields per game frame (30 fps) or 4 (15 fps) at run time, and the choice is presentation, not simulation speed
-status: open
+status: resolved
 symptom: The workspace map recorded "`vagrant`: `VSync(2)` x3, `VSync(3)` x2 … leads to 30 fps", labelled it a GOAL rather than a measurement, and left the title's interpolation scope undecided on the strength of a docstring. The image and three overlays are provisioned and SHA-1-matched against the decompilation's own targets, so the question is answerable from bytes.
 tags: cadence,vsync,frame-rate,presentation,interpolation,decomp,bytes
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-05
 ---
 
 ## Answer
@@ -96,3 +96,9 @@ If the BATTLE writer at `0x80073468` — the one whose value is unresolved — s
 game clock's 60-frames-to-the-second wrap is not the retail unit — i.e. `vs_main_gametime` is a
 cosmetic counter and the real simulation is uncompensated — then the choice would be a
 simulation-speed change and interpolation would be over a *slowed* stream.
+
+## Resolution (2026-12-05)
+
+Answered from the image's bytes above: BATTLE logic runs at 2 or 4 fields per frame (`vs_gametime_tickspeed`), never
+60, and the choice is presentation. Acted on: the frame driver commits each wait's fields (`20112a2`) and BATTLE's
+in-betweens are replayed with a blended camera and models (`8dba375`, `db67d8d`; plan 0060).
