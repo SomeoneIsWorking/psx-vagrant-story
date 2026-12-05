@@ -1,11 +1,11 @@
 ---
 id: 0055
 title: A save-point warp taken during the prologue leaves Ashley hidden and frozen in free roam
-status: open
+status: resolved
 symptom: after `warp <n>` from the New Game prologue the map loads with its enemies, HUD and minimap, but Ashley is not drawn
 tags: S013,debug,battle,warp
 created: 2026-10-29
-updated: 2026-10-29
+updated: 2026-12-05
 ---
 
 Observed: New Game (`8600:tap start 4;12000:tap cross 6;12600:tap circle 6`), then `warp 3` at 14000 or 15500
@@ -32,3 +32,11 @@ found.
 Proper fix: arm the warp only once the game is in free roam with actor 0 under player control (the prologue's own end,
 or a loaded save), and refuse it during an event, instead of writing the actor's flags. Until then the README's
 free-roam stills are left out; its stills come from the prologue cutscenes.
+
+## Resolution (2026-12-05)
+
+The proper fix named above landed in `34527cb` (fix(warp): take a save point warp only in free roam):
+`game/frame/location_warp.cpp:LocationWarp::apply` keeps a warp armed through the prologue's events and transitions
+and takes it only in free roam (`0x800F196C` == 1), so the transition no longer carries the event's hidden, frozen
+actor 0 across. Ashley's arrival after a gated warp was not captured separately (issue 0059's chain started from
+`start 2`); a free-roam warp that still hides Ashley reopens this.

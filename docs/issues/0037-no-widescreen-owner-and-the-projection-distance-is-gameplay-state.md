@@ -1,11 +1,11 @@
 ---
 id: 37
 title: BATTLE widescreen draws on the record canvas; the projection distance is gameplay state
-status: partial
+status: open
 symptom: S010 (true widescreen) needs the room geometry drawn into the canvas margins without moving the projection word
 tags: S010,S015,widescreen,projection,decomp
 created: 2026-09-27
-updated: 2026-11-17
+updated: 2026-12-05
 ---
 
 ## What was built
@@ -112,3 +112,8 @@ change gameplay. Faithful margin flakes need the game itself to simulate them; t
 - Not widened: the tiled 2D backdrop `func_8009147C`, the scanline effect `func_800BB874`, weather particles (rain and
   the flake system above), other particles, and the HUD (fixed layout by G003).
 - These culls are screen-space draw decisions; none was found to feed gameplay.
+
+## Resolution (2026-12-05)
+
+`partial` is not an issue status. The BATTLE canvas widening, sky dome, flat backdrop, GIM cards and 4:3 hold landed
+(`b9f1069`, `da5446a`, `3b61909`); the items under "What remains" are still open, so the issue stays open.

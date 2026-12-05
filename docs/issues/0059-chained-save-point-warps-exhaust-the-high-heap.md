@@ -1,6 +1,14 @@
+---
+id: 0059
+title: Chained save-point warps exhaust the high heap
+status: resolved
+created: 2026-11-17
+updated: 2026-12-05
+---
+
 # 0059 — Chained save-point warps exhaust the high heap
 
-Status: closed (2026-11-17). Owner: `game/frame/location_warp.cpp:LocationWarp::apply` and the BATTLE zone loaders it
+Status (at filing): closed (2026-11-17). Owner: `game/frame/location_warp.cpp:LocationWarp::apply` and the BATTLE zone loaders it
 starts (`func_8007C694`).
 
 ## Observed
@@ -27,3 +35,9 @@ logs the free high heap (`heap::freeBytes`).
 (`scratch/caps/chain3.sched`): 20 of 20 warps taken, faults=0, and each save point arrives with the same free heap
 every lap (3: 257536, 4: 344432, 6: 197008, 2: 228880 bytes). Workshop save points (5, 18) open their first-visit
 CHECK box on arrival, which waits for a button, so a chain through one holds there by design.
+
+## Resolution (2026-12-05)
+
+Fix landed in `34527cb` (fix(warp): take a save point warp only in free roam): at HEAD
+`game/frame/location_warp.cpp:LocationWarp::apply` takes an armed warp only when `kBattleLoopState` (`0x800F196C`) is
+free roam and no screen transition runs, and logs the free heap per warp.

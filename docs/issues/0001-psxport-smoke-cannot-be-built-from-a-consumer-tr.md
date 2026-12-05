@@ -1,11 +1,11 @@
 ---
 id: 1
 title: psxport_smoke cannot be built from a consumer tree (framework defect)
-status: open
+status: wontfix
 symptom: cmake -DPSXPORT_BUILD_SMOKE=ON in a game repo fails: 'Cannot find source file: tools/smoke/psxport_smoke.cpp' / 'No SOURCES given to target: psxport_smoke'
 tags: framework,build,agnosticism
 created: 2026-08-12
-updated: 2026-08-12
+updated: 2026-12-05
 ---
 
 Found 2026-08-12 while bootstrapping this repo, trying to run the framework's own agnosticism proof from a consumer tree.
@@ -18,3 +18,8 @@ FIX (one line, upstream, NOT made here — a game repo may not edit the framewor
   add_executable(psxport_smoke ${PSXPORT_ROOT}/tools/smoke/psxport_smoke.cpp)
 
 WORKAROUND used here: none. -DPSXPORT_BUILD_SMOKE stays OFF (the default) and this repo's gate is the vagrant_seam OBJECT library, which compiles the seam TUs against the pinned framework headers.
+
+## Resolution (2026-12-05)
+
+The target is gone: psxport `bcf9af90` (2026-10-20, "delete every test, gate and verifier") deleted
+`tools/smoke/psxport_smoke.cpp` and its CMake target, so there is no consumer-tree smoke build left to fix.

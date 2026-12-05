@@ -1,6 +1,14 @@
+---
+id: 0058
+title: Event scenes and room fades have no Start skip
+status: open
+created: 2026-11-17
+updated: 2026-12-05
+---
+
 # 0058 — Event scenes and room fades have no Start skip
 
-Status: open (2026-11-17). Owner: none yet (BATTLE's event script runner and `vs_battle_screenTransitionStep`
+Status (at filing): open (2026-11-17). Owner: none yet (BATTLE's event script runner and `vs_battle_screenTransitionStep`
 `0x800F1A48`).
 
 ## Observed
