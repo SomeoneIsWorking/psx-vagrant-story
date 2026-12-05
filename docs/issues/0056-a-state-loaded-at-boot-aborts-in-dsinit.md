@@ -18,3 +18,7 @@ instead of Busy`, before any field of the loaded state runs. The same build boot
 ## Next
 Trace whether the boot's resident phases run before the load is applied, so `LibDsField` sees the loaded libds
 state under a fresh boot's expectations.
+
+## Transcripts (2026-12-05)
+No user report and no trace since filing (`8dba375`, 2026-11-14). On 2026-11-17 the title pass went around it with
+the `start <save point>` debug verb (`ea53f63`) instead of a boot-loaded state. Stays open.

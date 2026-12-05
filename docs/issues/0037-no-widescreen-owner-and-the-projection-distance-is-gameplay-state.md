@@ -117,3 +117,7 @@ change gameplay. Faithful margin flakes need the game itself to simulate them; t
 
 `partial` is not an issue status. The BATTLE canvas widening, sky dome, flat backdrop, GIM cards and 4:3 hold landed
 (`b9f1069`, `da5446a`, `3b61909`); the items under "What remains" are still open, so the issue stays open.
+
+## Transcripts (2026-12-05)
+The session logs hold no user report on this issue; the last work on it is the 2026-11-17 title pass recorded above
+(cards `3b61909`, margin rain removed). Stays open.

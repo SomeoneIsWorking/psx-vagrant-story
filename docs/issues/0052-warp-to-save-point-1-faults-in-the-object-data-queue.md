@@ -5,7 +5,7 @@ status: open
 symptom: `warp 1` jumps to 0x004B0001 about 40 fields after the transition and the run aborts
 tags: S013,debug,battle
 created: 2026-10-15
-updated: 2026-11-04
+updated: 2026-12-05
 ---
 
 Observed: New Game (`4300:tap start 4;4600:tap cross 6;4800:tap circle 6`), then `9000:warp 1`. Those frames were
@@ -31,3 +31,8 @@ first (`func_800735F8` calls `func_800A1108`, `func_8006F4B0` and `vs_battle_set
 room (`reduced/vs_save1.jpg`) and run 3000 more frames without a fault; Ashley is not drawn in either (issue 0055).
 One run on 2026-11-03 armed before the prologue's BATTLE was idle still faulted, at `0x00000001`
 (`scratch/warp/vs/run.log`, 20:14). The fault is not reproduced on demand; it stays open until its route is found.
+
+## Transcripts (2026-12-05)
+No user report and no run of save point 1 since 2026-11-04. Issue 0059's fix (`34527cb`, on main) takes a warp only in
+free roam, which no longer arms one before BATTLE is idle as the faulting run did, but no run has shown that this was
+the cause, so it stays open.
