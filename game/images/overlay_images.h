@@ -52,7 +52,8 @@ public:
   // Admits bytes already delivered to the slot; the caller proves the transfer completed.
   OverlayLoadResult adoptTransfer(OverlayKind kind);
   // A disc file the game just read to `destination`: when it is one of the plugin overlays (EFFECT/PLG*.BIN, EFFPURGE,
-  // SCREFF2) that load at INITBTL's base, publishes it in that slot after the SHA-256 check. A load that is no
+  // SCREFF2, MAINMENU at INITBTL's base; MENU?.PRG at 0x80102800), publishes it in that base's slot after the
+  // SHA-256 check. A load that is no
   // plugin answers an empty detail; a plugin whose bytes differ from the retail disc answers the refusal.
   OverlayLoadResult adoptPlugin(std::uint32_t lba, std::uint32_t destination);
   // The generation `kind` holds now, or nothing when another image owns its slot.
@@ -69,8 +70,8 @@ private:
   Core &core_;
   std::array<OverlaySpec, 3> specs_;
   OverlaySpec plugin_{OverlayKind::Plugin, {}, 0, 0, {}}; // the plugin last adopted
-  std::array<std::optional<psx::cpu::ImageIdentity>, 2> active_{};
-  std::array<std::optional<OverlayKind>, 2> activeKind_{};
+  std::array<std::optional<psx::cpu::ImageIdentity>, 3> active_{};
+  std::array<std::optional<OverlayKind>, 3> activeKind_{};
 };
 
 } // namespace vagrant

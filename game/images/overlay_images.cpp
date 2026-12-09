@@ -13,7 +13,7 @@ namespace vagrant {
 namespace {
 
 constexpr std::size_t kCdSectorBytes = 2048u;
-constexpr std::uint32_t kPluginBase = 0x800F9800u; // INITBTL's base: the effect plugins replace it
+constexpr std::uint32_t kMenuBase = 0x80102800u; // the MENU?.PRG overlays
 
 std::optional<std::size_t> slotFor(std::uint32_t guestBase) {
   if (guestBase == 0x80068800u) {
@@ -21,6 +21,9 @@ std::optional<std::size_t> slotFor(std::uint32_t guestBase) {
   }
   if (guestBase == 0x800F9800u) {
     return 1;
+  }
+  if (guestBase == kMenuBase) {
+    return 2;
   }
   return std::nullopt;
 }
@@ -61,6 +64,7 @@ namespace {
 
 struct PluginEntry {
   const char *name;
+  std::uint32_t base;
   std::uint32_t lba;
   std::size_t byteCount;
   const char *sha256;
@@ -83,13 +87,13 @@ const OverlaySpec *OverlayImages::specFor(OverlayKind kind) const {
 }
 
 OverlayLoadResult OverlayImages::adoptPlugin(std::uint32_t lba, std::uint32_t destination) {
-  const auto found = std::find_if(std::begin(kPlugins), std::end(kPlugins), [lba](const PluginEntry &entry) {
-    return entry.lba == lba;
+  const auto found = std::find_if(std::begin(kPlugins), std::end(kPlugins), [lba, destination](const PluginEntry &entry) {
+    return entry.lba == lba && entry.base == destination;
   });
-  if (destination != kPluginBase || found == std::end(kPlugins)) {
+  if (found == std::end(kPlugins)) {
     return {std::nullopt, {}};
   }
-  plugin_ = {OverlayKind::Plugin, found->name, kPluginBase, found->byteCount, found->sha256};
+  plugin_ = {OverlayKind::Plugin, found->name, found->base, found->byteCount, found->sha256};
   return adoptTransfer(OverlayKind::Plugin);
 }
 
