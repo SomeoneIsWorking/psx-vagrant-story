@@ -11,6 +11,7 @@
 #include "images/battle_transfer.h"
 #include "images/title_transfer.h"
 #include "render/battle_cull.h"
+#include "render/battle_effects.h"
 #include "render/battle_projection.h"
 #include "render/battle_sky.h"
 #include "runtime/session.h"
@@ -107,6 +108,10 @@ void loadBattleProgramsOverride(Core *core) {
     }
     if (!battle_sky::installBattleSky(*core)) {
       lucent::error("vagrant-owners", "BATTLE sky dome and backdrop were not installed");
+      std::abort();
+    }
+    if (!battle_effects::installBattleEffects(*core)) {
+      lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
       std::abort();
     }
     if (!DrawReplay::install(*core)) {

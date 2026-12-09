@@ -37,11 +37,6 @@ bool anyAtLeast(const std::array<std::int32_t, 4> &values, int limit) {
   return false;
 }
 
-// The record canvas adds this many columns on each side of the displayed buffer.
-int canvasMargin(const Core &core) {
-  return core.game->guestDisplay.plan().presentationHorizontalMargin;
-}
-
 void rejectOverride(Core *core) {
   std::array<std::uint32_t, 4> projected{};
   for (std::size_t vertex = 0; vertex < projected.size(); ++vertex) {
@@ -55,6 +50,10 @@ void rejectOverride(Core *core) {
 }
 
 } // namespace
+
+int canvasMargin(const Core &core) {
+  return core.game->guestDisplay.plan().presentationHorizontalMargin;
+}
 
 ScreenBox widenedBox(int marginColumns) {
   ScreenBox box;

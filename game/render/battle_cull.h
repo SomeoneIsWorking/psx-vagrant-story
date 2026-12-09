@@ -24,6 +24,9 @@ struct ScreenBox {
   int bottom = kRetailHeight;
 };
 
+// The record canvas adds this many columns on each side of the displayed buffer; 0 at 4:3.
+int canvasMargin(const Core &core);
+
 // The retail box grown by `marginColumns` on each side; rows are never widened.
 ScreenBox widenedBox(int marginColumns);
 

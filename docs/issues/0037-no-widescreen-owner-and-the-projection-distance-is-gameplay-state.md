@@ -107,10 +107,33 @@ falls 32 times faster and respawns through `func_80090A1C`, which also calls `ra
 flakes' motion and the RNG, so the game's own state holds no faithful margin flake, and widening the test would
 change gameplay. Faithful margin flakes need the game itself to simulate them; the margins stay without flakes.
 
+## Tiled backdrop, scanlines, rain (2026-12-09)
+
+`game/render/battle_sky.cpp` owns `func_8009147C` natively: the retail tile pass with the tile reject and the black
+backing TILE grown by the canvas margin. `game/render/battle_effects.cpp` wraps the scanline pass `func_800BB874`
+(its LINE_F2 packets, which logic never reads, are re-spanned from x 0..width to the widened box after the original
+runs) and the rain pass `func_8008F440`. Rain: a drop's motion, landing and respawn read only whether it projected
+inside x (0, 320), never its packet, so before the original runs the pass projects each falling drop at the position
+the original is about to compute (same tick loop, `D_800F1D98` drift, `vs_gametime_tickspeed`) and emits the retail
+LINE_G2 streak plus its DR_TPAGE for drops whose x lies in the margins; the original then runs unchanged and owns
+every state write. At margin 0 nothing runs before the original.
+
+Shown (save point 13 via `start 13`, `PSXPORT_GUEST_POKE=800F1DCA:1:1` forcing the rain pass on that room's drop array
+because no save point room runs rain; paused-and-stepped to presents 2530 and 2600, ires 0, fps60, sink 3840x2160,
+`scratch/ws/`): 16:9 two runs byte-identical; 4:3 two runs byte-identical to each other and to main's binary; 16:9
+against main's binary at 16:9 differs only in the right margin at present 2530 (a rain streak,
+`rain_streak_before/after.png`), nothing inside the 4:3 area.
+
+Not shown in the product: the tiled backdrop and the scanline effect. Neither state occurs in any save point room
+(33 surveyed at 2500 fields: `backgroundVisible` and `D_800F4BE4` zero, the scanline pass runs only inside a scripted
+scene, `func_800BF850`) nor in the new-game prologue sampled every 250 fields to 17750. Both are behind the world
+(0x1FFC bucket) or script-gated, so they stay unproven in a picture until a scene that uses them is reached.
+
 ## What remains
 
-- Not widened: the tiled 2D backdrop `func_8009147C`, the scanline effect `func_800BB874`, weather particles (rain and
-  the flake system above), other particles, and the HUD (fixed layout by G003).
+- Weather particles: rain widened as above; the flake system (`func_8008FDC4`) stays unwidened for the reason given
+  under Weather particles (its visibility test drives motion and `rand()`); other particles and the HUD (G003) too.
+- Tiled backdrop and scanlines: no state reaches them yet (above).
 - These culls are screen-space draw decisions; none was found to feed gameplay.
 
 ## Resolution (2026-12-05)

@@ -58,7 +58,8 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | `BattleProjectionOwner` | `game/render/battle_projection.*` | Observes the four resident SDK leaves that publish the 4:3 viewport |
 | battle cull | `game/render/battle_cull.*` | BATTLE's room quad reject `0x80098014`, widened by the canvas margin |
 | battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3 |
-| battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` (native, triangle reject widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
+| battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` and tiled backdrop `0x8009147C` (native, rejects widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
+| battle effects | `game/render/battle_effects.*` | the scanline pass `0x800BB874` (packets re-spanned) and the rain pass `0x8008F440` (margin streaks emitted before the original) |
 | `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point |
 | `TitleExecPhase` | `game/title/title_exec_phase.*` | TITLE `vs_title_exec` after the save check, as guest code; reports the option it returned |
 | save phases | `game/save/title_save_check.*`, `title_memcard_init.*` | `_saveFileExists` and `_initMemcard` with finite reads in place of the CD queue |
