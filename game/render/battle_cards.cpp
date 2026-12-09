@@ -1,14 +1,16 @@
 #include "render/battle_cards.h"
 
+#include "render/guest_ram.h"
+
 #include "core.h"
-#include "guest_memory_map.h"
 
 #include <cstdint>
-#include <optional>
 
 namespace vagrant::battle_cards {
 
 namespace {
+
+using render::readGuest;
 
 // rood-reverse BATTLE.PRG `gims` (5BF94.c): Gim[3] from vs_main_allocHeapR, null while none is loaded.
 inline constexpr std::uint32_t kGims = 0x800EB9BCu;
@@ -20,33 +22,21 @@ inline constexpr std::uint32_t kGimBackground = 0xEu; // u16 15-bit colour; func
 inline constexpr std::uint32_t kGimLoaded = 3u;
 inline constexpr std::uint32_t kGimDrawModeFlicker = 2u; // func_800CCA90 draws mode 2 at zero brightness too
 
-template <std::uint32_t Bytes> std::uint32_t read(const Core &core, std::uint32_t address) {
-  const std::optional<std::uint32_t> offset = psx::mainRamOffset(address);
-  if (!offset.has_value()) {
-    return 0u;
-  }
-  std::uint32_t value = 0u;
-  for (std::uint32_t i = 0; i < Bytes; ++i) {
-    value |= static_cast<std::uint32_t>(core.ram[(*offset + i) & (psx::kMainRamBytes - 1u)]) << (8u * i);
-  }
-  return value;
-}
-
 } // namespace
 
 bool opaqueCardShown(const Core &core) {
-  const std::uint32_t gims = read<4>(core, kGims);
+  const std::uint32_t gims = readGuest<4>(core, kGims);
   if (gims == 0u) {
     return false;
   }
   for (std::uint32_t index = 0; index < kGimCount; ++index) {
     const std::uint32_t gim = gims + (index * kGimStride);
-    const std::uint32_t flags = read<2>(core, gim + kGimFlags);
+    const std::uint32_t flags = readGuest<2>(core, gim + kGimFlags);
     const bool visible = (flags & 1u) != 0u;
     const std::uint32_t drawMode = (flags >> 3u) & 7u;
     const std::uint32_t loadState = (flags >> 6u) & 7u;
-    const bool drawn = read<1>(core, gim + kGimBrightness) != 0u || drawMode == kGimDrawModeFlicker;
-    if (visible && loadState == kGimLoaded && drawn && read<2>(core, gim + kGimBackground) != 0u) {
+    const bool drawn = readGuest<1>(core, gim + kGimBrightness) != 0u || drawMode == kGimDrawModeFlicker;
+    if (visible && loadState == kGimLoaded && drawn && readGuest<2>(core, gim + kGimBackground) != 0u) {
       return true;
     }
   }

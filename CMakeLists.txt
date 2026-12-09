@@ -43,6 +43,7 @@ add_library(vagrant_game STATIC
   game/input/pad_buffers.cpp
   game/render/battle_cull.cpp
   game/render/battle_cards.cpp
+  game/render/battle_menu.cpp
   game/render/battle_effects.cpp
   game/render/battle_sky.cpp
   game/render/battle_projection.cpp
