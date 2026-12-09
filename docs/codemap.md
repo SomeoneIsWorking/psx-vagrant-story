@@ -51,7 +51,7 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | `cd::readNativeFile` | `game/cd/native_file.*` | Whole-sector disc reads into guest RAM; a failed read leaves RAM untouched |
 | `vagrant::dynarec` | `game/execution/dynarec_dispatch.*`, `guest_phase.*` | Guest calls, original calls, resumable calls across fields |
 | `installResidentNativeOwners` | `game/execution/native_owners.*` | Which resident leaves are native, registered against the published generation |
-| `OverlayImages` | `game/images/overlay_images.*` | TITLE/BATTLE/INITBTL residency: authenticate, publish, retire the replaced generation |
+| `OverlayImages` | `game/images/overlay_images.*` | TITLE/BATTLE/INITBTL and the effect plugins (`plugin_catalog.inc`, read at 0x800F9800) residency: authenticate, publish, retire the replaced generation |
 | transfers | `game/images/title_transfer.*`, `battle_transfer.*` | TITLE.PRG and BATTLE.PRG+INITBTL.PRG reads published as images |
 | `PadBuffers` | `game/input/pad_buffers.*` | `StockPadBuffers` at the PadInitDirect buffers, button bytes in this driver's order |
 | `TitleSplashPhase` | `game/render/title_splash.*` | The publisher/developer splash, one host field per retail VSync |

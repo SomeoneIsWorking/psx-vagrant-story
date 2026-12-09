@@ -13,6 +13,7 @@ namespace vagrant {
 namespace {
 
 constexpr std::size_t kCdSectorBytes = 2048u;
+constexpr std::uint32_t kPluginBase = 0x800F9800u; // INITBTL's base: the effect plugins replace it
 
 std::optional<std::size_t> slotFor(std::uint32_t guestBase) {
   if (guestBase == 0x80068800u) {
@@ -56,11 +57,40 @@ OverlayImages::OverlayImages(Core &core)
 OverlayImages::OverlayImages(Core &core, std::array<OverlaySpec, 3> specs) : core_(core), specs_(std::move(specs)) {
 }
 
+namespace {
+
+struct PluginEntry {
+  const char *name;
+  std::uint32_t lba;
+  std::size_t byteCount;
+  const char *sha256;
+};
+
+constexpr PluginEntry kPlugins[] = {
+#include "images/plugin_catalog.inc"
+};
+
+} // namespace
+
 const OverlaySpec *OverlayImages::specFor(OverlayKind kind) const {
+  if (kind == OverlayKind::Plugin) {
+    return plugin_.byteCount == 0 ? nullptr : &plugin_;
+  }
   const auto found = std::find_if(specs_.begin(), specs_.end(), [kind](const OverlaySpec &spec) {
     return spec.kind == kind;
   });
   return found == specs_.end() ? nullptr : &*found;
+}
+
+OverlayLoadResult OverlayImages::adoptPlugin(std::uint32_t lba, std::uint32_t destination) {
+  const auto found = std::find_if(std::begin(kPlugins), std::end(kPlugins), [lba](const PluginEntry &entry) {
+    return entry.lba == lba;
+  });
+  if (destination != kPluginBase || found == std::end(kPlugins)) {
+    return {std::nullopt, {}};
+  }
+  plugin_ = {OverlayKind::Plugin, found->name, kPluginBase, found->byteCount, found->sha256};
+  return adoptTransfer(OverlayKind::Plugin);
 }
 
 OverlayLoadResult OverlayImages::load(OverlayKind kind, std::span<const std::uint8_t> bytes) {
