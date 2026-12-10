@@ -5,7 +5,7 @@ status: open
 symptom: S010 (true widescreen) needs the room geometry drawn into the canvas margins without moving the projection word
 tags: S010,S015,widescreen,projection,decomp
 created: 2026-09-27
-updated: 2026-12-05
+updated: 2026-12-10
 ---
 
 ## What was built
@@ -106,6 +106,8 @@ on the next tick and calls libc `rand()` (shared with BATTLE's combat code, `740
 falls 32 times faster and respawns through `func_80090A1C`, which also calls `rand()`. Its visibility test drives the
 flakes' motion and the RNG, so the game's own state holds no faithful margin flake, and widening the test would
 change gameplay. Faithful margin flakes need the game itself to simulate them; the margins stay without flakes.
+(Superseded 2026-12-10, below: the save point 13/14 system is the screen-space dust pass `func_80090434`, and the
+seen test is taken on the widened columns.)
 
 ## Tiled backdrop, scanlines, rain (2026-12-09)
 
@@ -129,10 +131,53 @@ Not shown in the product: the tiled backdrop and the scanline effect. Neither st
 scene, `func_800BF850`) nor in the new-game prologue sampled every 250 fields to 17750. Both are behind the world
 (0x1FFC bucket) or script-gated, so they stay unproven in a picture until a scene that uses them is reached.
 
+## Room particles (2026-12-10)
+
+`setParticleEffect` (2842C.c) picks one of four passes per room from `MpdRoomSectionB.unk34` (`0x800F1DCA`): rain
+`func_8008F440`, snow `func_8008FDC4`, embers `func_8008FAC8` (seeded by `func_8008F9A4`) and a screen-space dust
+field `func_80090434`. `game/render/battle_effects.cpp` now owns all four natively, translated from the decomp with
+every guest call (`rand`, `rsin`/`rcos`, the respawns `func_80090A1C`/`func_8008FA14`, the floor height
+`func_8008DC7C`, the floor cell `func_8008B764`) made as retail makes it; `battle_packets` holds the scratch, OT and
+GTE steps they share with `battle_sky`. Each pass's column test is `battle_cull::widenedBox`, the one widening. A point the pass stores with RotTransPers's SWC2 goes through
+`battle_packets::storeVertex` (psxport `EmitMemory::storeVertex`), so it keeps the GTE's sub-pixel place as the
+guest's store does; written as a plain word, flakes and streaks at ires 8 landed up to a native pixel off the
+retail ones (found by the 4:3 identity check below, with the particle arrays byte-identical between the builds).
+
+Rain and snow's test is also state: a particle that projected inside the columns is "seen" and drifts and may land,
+an unseen one falls four times as fast straight down and respawns (the earlier rain pass drew margin streaks from that
+unseen state, so they fell four times too fast). The native passes take the seen test on the widened columns, so a
+particle beside the 4:3 screen moves, lands and respawns as one on it. This changes how many `rand()` draws a frame
+makes; in retail that count already follows the camera (it is the number of seen particles), no combat rule reads a
+particle, and the projection word is untouched, so it is a wider view, not different gameplay. At 4:3 the box is
+retail's and every write and call is retail's. Embers' and dust's tests only draw.
+
+Save point 13 (location 201, outdoor) runs the dust pass; its field is a 320x240x256 box projected about the screen
+centre, so near specks already land up to 53 columns beside it and now draw there. Shown (`start 13`, paused and
+stepped to game time 7168, ires 0, fps60, sink 3840x2160, hidden, `scratch/vsmargin/`): two 16:9 runs of the fixed
+build byte-identical; at 16:9 against the build before it the picture differs only inside the right margin
+(x 3382..3607, margin from 3360; `dust_g00_off_top_on_bottom.png`); at 4:3 two runs of each build byte-identical and
+the builds identical to each other, which also covers the `battle_sky` move onto `battle_packets` in that room.
+Rain, snow and embers run in no surveyed room, so each was forced onto that room's particle array with
+`PSXPORT_GUEST_POKE=800F1DCA:<1|2|4>:1` (as the 2026-12-09 rain evidence was), same stop: per pass two 16:9 runs
+byte-identical and two 4:3 runs byte-identical to each other and to two runs of the build before. At 16:9 flakes
+and streaks now draw in the margins (`snow_top_off_above_on_below.png`, `rain_top_off_above_on_below.png`); the
+picture differs inside the 4:3 area as well, because margin particles now move and respawn as seen ones. Embers draw
+nothing on screen in that room at either aspect, so their margin drawing has no picture yet.
+
+Survey (2026-12-10, `start <save point>` per run, 16:9, ires 0, fps60, sink 3840x2160, hidden, unpaced, shots once
+free roam held; `scratch/vsmargin/survey.log`, sheets `survey_sheet_a.png`, `survey_sheet_b.png`):
+
+| save points | finding |
+|---|---|
+| 0 2 3 4 6 9 10 12 16 17 19 20 21 22 23 24 25 26 30 32 | no room particles, no tiled backdrop; room geometry, actors and the sky reach the margins, nothing stops at the 4:3 edge; HUD at its 4:3 place; 6, 10, 16, 25 and 30 are a small lit area in the dark, the same at 4:3 (16 compared) |
+| 13 (location 201) | dust pass; specks stopped at the 4:3 edge, now drawn into both margins |
+| 5 7 8 11 14 15 18 27 28 29 31 33 34 | the start stays in an event scene, no free roam within 240 s; not surveyed |
+| 1 | not run (faults, issue 0052) |
+
 ## What remains
 
-- Weather particles: rain widened as above; the flake system (`func_8008FDC4`) stays unwidened for the reason given
-  under Weather particles (its visibility test drives motion and `rand()`); other particles and the HUD (G003) too.
+- Room particles: the dust field is retail's 320-column box, so margin specks thin toward the outer edge (only near
+  specks reach it); widening the box would thin the 4:3 area. The HUD (G003) stays at its 4:3 place.
 - Tiled backdrop and scanlines: no state reaches them yet (above).
 - These culls are screen-space draw decisions; none was found to feed gameplay.
 

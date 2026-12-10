@@ -45,6 +45,7 @@ add_library(vagrant_game STATIC
   game/render/battle_cards.cpp
   game/render/battle_menu.cpp
   game/render/battle_effects.cpp
+  game/render/battle_packets.cpp
   game/render/battle_sky.cpp
   game/render/battle_projection.cpp
   game/render/title_splash.cpp
