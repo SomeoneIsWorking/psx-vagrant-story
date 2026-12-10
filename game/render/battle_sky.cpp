@@ -5,12 +5,17 @@
 #include "game.h"
 #include "gte_registers.h"
 #include "render/battle_cull.h"
+#include "render/battle_packets.h"
 
 #include <array>
 #include <cstdint>
 
 namespace vagrant::battle_sky {
 namespace {
+
+using battle_packets::addPrim;
+using battle_packets::kOrderingTable;
+using battle_packets::kPacketCursor;
 
 // func_8008EC48 (rood-reverse BATTLE.PRG 146C.c): the room backdrop, a tiled picture, a flat fill or the sky dome.
 constexpr std::uint32_t kBackdrop = 0x8008EC48u;
@@ -27,10 +32,7 @@ constexpr std::uint32_t kSkyDome = 0x8009820Cu;
 constexpr std::uint32_t kVertexTable = 0x1F800100u;
 constexpr std::uint32_t kVertexCount = 0x22u;
 constexpr std::uint32_t kTriangleCount = 0x40u;
-constexpr std::uint32_t kPacketCursor = 0x1F800000u;
-constexpr std::uint32_t kOrderingTable = 0x1F800004u;
 constexpr std::uint32_t kSkyBucket = 0x1FFCu;
-constexpr std::uint32_t kRtv0Tr = 0x4A480012u; // the word at 0x80098234
 constexpr std::int32_t kCentreX = 0xA0;
 constexpr std::int32_t kCentreY = 0x78;
 constexpr std::uint32_t kPolyG3Words = 0x06000000u;
@@ -39,8 +41,6 @@ constexpr std::uint32_t kPolyG3Bytes = 0x1Cu;
 // func_8009147C (2842C.c): the tiled backdrop, 32x32 POLY_GT4 tiles rotated by the camera roll, kept when the tile's
 // corner lies in x [-64, 384], y [-64, 304], over a black TILE at 0,0 320x240, all linked at OT + 0x1FFC.
 constexpr std::uint32_t kTiledBackdrop = 0x8009147Cu;
-constexpr std::uint32_t kRcos = 0x80040F24u;
-constexpr std::uint32_t kRsin = 0x80040F28u;
 constexpr std::uint32_t kCameraRoll = 0x1F80005Cu; // vs_scratch.camera.angles.vz
 constexpr std::int32_t kOne = 4096;
 constexpr std::int32_t kTileSize = 32;
@@ -73,7 +73,7 @@ void skyDomeOverride(Core *core) {
     gte.writeData(psx::gte::kVxy0, c.mem_r32(source));
     gte.writeData(psx::gte::kVz0, c.mem_r32(source + 4u));
     const std::uint32_t colour = c.mem_r32(source + 8u);
-    gte.execute(kRtv0Tr);
+    gte.execute(battle_packets::kRtv0Tr);
     const std::uint32_t row = kVertexTable + vertex * 16u;
     c.mem_w32(row + 0xCu, colour);
     c.mem_w32(row + 0x0u, gte.readData(psx::gte::kMac1));
@@ -117,13 +117,6 @@ void skyDomeOverride(Core *core) {
   c.mem_w32(kPacketCursor, packet);
 }
 
-// Links `packet` at the head of `bucket`, as AddPrim does.
-void addPrim(Core &c, std::uint32_t bucket, std::uint32_t packet) {
-  const std::uint32_t head = c.mem_r32(bucket);
-  c.mem_w32(packet, (c.mem_r32(packet) & 0xFF000000u) | (head & 0x00FFFFFFu));
-  c.mem_w32(bucket, (head & 0xFF000000u) | (packet & 0x00FFFFFFu));
-}
-
 void writeXy(Core &c, std::uint32_t address, std::int32_t x, std::int32_t y) {
   c.mem_w16(address, static_cast<std::uint16_t>(x));
   c.mem_w16(address + 2u, static_cast<std::uint16_t>(y));
@@ -137,8 +130,8 @@ void tiledBackdropOverride(Core *core) {
   const std::int32_t offsetY = static_cast<std::int32_t>(c.r[6]);
   const std::uint32_t texturePage = c.r[7];
   const auto roll = c.mem_r32(kCameraRoll);
-  const auto cosine = static_cast<std::int32_t>(dynarec::callReturning1(c, kRcos, roll));
-  const auto sine = static_cast<std::int32_t>(dynarec::callReturning1(c, kRsin, roll));
+  const std::int32_t cosine = battle_packets::rcos(c, static_cast<std::int32_t>(roll));
+  const std::int32_t sine = battle_packets::rsin(c, static_cast<std::int32_t>(roll));
   const std::int32_t cosStep = cosine * kTileSize;
   const std::int32_t sinStep = sine * kTileSize;
   const auto width = static_cast<std::int32_t>(c.mem_r32(layout));
