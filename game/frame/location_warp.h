@@ -16,7 +16,8 @@ class LocationWarp {
 public:
   using Call4 = std::uint32_t (*)(Core &, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t, std::uint32_t);
 
-  // MENU0.PRG `_savePointData`: location in bits 0-8, x in bits 16-20, z in bits 24-28; the menu adds 1 first.
+  // MENU0.PRG `savePointData`: location in bits 0-8, x in bits 16-20, z in bits 24-28. `teleportMenu` returns the
+  // word plus 1 so a pick is nonzero, and its caller stores it less 1 (MENU0 15AC.c), so the location is the word's.
   static constexpr std::array<std::uint32_t, 35> kSavePoints{
       0x0305001Bu, 0x0801000Eu, 0x04030199u, 0x0C0C001Cu, 0x070C0028u, 0x040200CDu, 0x0F070035u,
       0x08060093u, 0x060000CEu, 0x09080106u, 0x09080111u, 0x0C030098u, 0x090800E0u, 0x060900C8u,

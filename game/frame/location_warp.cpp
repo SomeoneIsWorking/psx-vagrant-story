@@ -15,7 +15,7 @@ constexpr std::uint32_t kFifthArgumentOffset = 0x10u;
 } // namespace
 
 LocationWarp::Target LocationWarp::target(std::size_t index) {
-  const std::uint32_t packed = kSavePoints.at(index) + 1u;
+  const std::uint32_t packed = kSavePoints.at(index);
   return {.location = packed & 0x1FFu, .x = (packed >> 16) & 0x1Fu, .z = (packed >> 24) & 0x1Fu};
 }
 
