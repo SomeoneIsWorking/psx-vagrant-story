@@ -3,7 +3,7 @@ id: 0056
 title: A state loaded at boot aborts in DsInit
 status: open
 created: 2026-11-14
-updated: 2026-12-05
+updated: 2026-12-15
 ---
 
 # 0056 — A state loaded at boot aborts in DsInit
@@ -22,3 +22,10 @@ state under a fresh boot's expectations.
 ## Transcripts (2026-12-05)
 No user report and no trace since filing (`8dba375`, 2026-11-14). On 2026-11-17 the title pass went around it with
 the `start <save point>` debug verb (`ea53f63`) instead of a boot-loaded state. Stays open.
+
+## A live load aborts too (2026-12-15)
+`state load` over the control channel in BATTLE free roam (a state saved by the same binary in the same run's
+predecessor, `scratch/freelook/p1`) aborts on the next field in `ResidentPhase::finishTitleReinit` with `TITLE.PRG
+load refused: TITLE.PRG slot residency changed outside its owner`: the machine state is restored but the host phase
+and `OverlayImages` residency are not, so the host resumes a phase the loaded guest is not in. Same owner gap as the
+boot load: the title's host state is not part of a state.
