@@ -5,7 +5,7 @@ status: open
 symptom: S010 (true widescreen) needs the room geometry drawn into the canvas margins without moving the projection word
 tags: S010,S015,widescreen,projection,decomp
 created: 2026-09-27
-updated: 2026-12-10
+updated: 2026-12-16
 ---
 
 ## What was built
@@ -174,10 +174,28 @@ free roam held; `scratch/vsmargin/survey.log`, sheets `survey_sheet_a.png`, `sur
 | 5 7 8 11 14 15 18 27 28 29 31 33 34 | the start stays in an event scene, no free roam within 240 s; not surveyed |
 | 1 | not run (faults, issue 0052) |
 
+## Dust repeats in the margins (2026-12-16)
+
+The dust field wraps every 320 columns (`func_80090434` folds x into [0, 320]), so a speck one period over is the same
+speck. Only near specks of the retail field reach the margins; the far part of a margin is where the neighbouring
+period's far specks would project. `dustOverride` now also draws each speck's repeats one period to either side at
+the speck's depth, with its trail moved by the same offset, and only where they land beside the retail columns: the
+4:3 area keeps retail's packets, no state is read or written that the pass did not already, and at margin 0 nothing
+extra runs. Together the near specks and the far repeats cover the margins evenly instead of thinning outward.
+
+Shown (`start 13`, the entry event taken through its own Start skip (issue 0058), then free roam in location 200,
+whose pass is the dust (`0x800F1DCA` = 3, 8 specks); two specks written to x 10 and 315 so a repeat must land in each
+margin, one frame stepped, three shots 8 frames apart; hidden, unpaced, ires 0, fps60, sink 3840x2160,
+`scratch/dustrep/`): at 16:9 two runs of the new build byte-identical, and against a build of the same tree without
+the repeats every difference lies inside the 480-pixel margins, none in the 4:3 area
+(`dust_repeats_off_on_right_g01_left_g02.png`). At 4:3 two runs of each build are byte-identical to each other and
+to the other build (`dust43_compare.txt`; a third run that reached free roam one frame later through the probe's Start
+timing was set aside). Before the placement, the room's own 8 specks at game time 7168 to 7244 had no repeat
+in a margin (`multi_*`, identical), which is the thinning: margin specks came only from the few near ones.
+
 ## What remains
 
-- Room particles: the dust field is retail's 320-column box, so margin specks thin toward the outer edge (only near
-  specks reach it); widening the box would thin the 4:3 area. The HUD (G003) stays at its 4:3 place.
+- The HUD (G003) stays at its 4:3 place.
 - Tiled backdrop and scanlines: no state reaches them yet (above).
 - These culls are screen-space draw decisions; none was found to feed gameplay.
 

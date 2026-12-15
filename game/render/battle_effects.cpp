@@ -423,11 +423,15 @@ void embersOverride(Core *core) {
 
 // The screen-space dust pass natively: positions wrap in a 320x240x256 box and project about the screen centre, so
 // part of the field already lands beside the retail columns; the TILE verdicts, which only draw, take the widened
-// columns.
+// columns. The box wraps every 320 columns, so a speck one period over is the same speck: those repeats land only
+// beside the retail columns and fill the margins as evenly as the screen, drawn there and nowhere else.
 void dustOverride(Core *core) {
   Core &c = *core;
-  const battle_cull::ScreenBox box = battle_cull::widenedBox(battle_cull::canvasMargin(c));
+  const int margin = battle_cull::canvasMargin(c);
+  const battle_cull::ScreenBox box = battle_cull::widenedBox(margin);
   const auto inDustColumns = [&box](std::int32_t x) { return x >= box.left && x < box.right; };
+  const auto inMargin = [&](std::int32_t x) { return inDustColumns(x) && (x < 0 || x >= battle_cull::kRetailWidth); };
+  const std::int32_t periods = 1 + 2 * margin / battle_cull::kRetailWidth;
   battle_packets::loadViewMatrix(c);
   const battle_packets::Vector origin = battle_packets::rotTrans(c, kDustOrigin);
   const battle_packets::Vector velocity = battle_packets::rotTrans(c, kFall);
@@ -479,16 +483,36 @@ void dustOverride(Core *core) {
       shade = 0;
     }
     const bool large = (i & 1) != 0;
-    if (inDustColumns(x) && static_cast<std::uint32_t>(y) < static_cast<std::uint32_t>(kRetailRows)) {
-      dust(x, y, large, shade);
-    }
+    const bool inRows = static_cast<std::uint32_t>(y) < static_cast<std::uint32_t>(kRetailRows);
     const auto lastX = static_cast<std::int16_t>(c.mem_r16(p.at + kLastX));
     const std::uint16_t lastY = c.mem_r16(p.at + kLastY);
-    if (inDustColumns(lastX) && lastY < kRetailRows) {
+    const bool trail = lastY < kRetailRows;
+    const std::int32_t trailY = y - (y - static_cast<std::int16_t>(lastY)) * 2;
+    const std::int32_t speckShade = shade;
+    if (inDustColumns(x) && inRows) {
+      dust(x, y, large, shade);
+    }
+    if (inDustColumns(lastX) && trail) {
       shade >>= 1;
       dust(lastX, lastY, large, shade);
       shade >>= 1;
-      dust(x - (x - lastX) * 2, y - (y - static_cast<std::int16_t>(lastY)) * 2, large, shade);
+      dust(x - (x - lastX) * 2, trailY, large, shade);
+    }
+    for (std::int32_t period = 1; margin != 0 && period <= periods; ++period) {
+      for (const std::int32_t side : {-period, period}) {
+        // The repeat's trail keeps the speck's step, moved by the repeat's offset at this frame's depth.
+        const std::int32_t shift =
+            ((p.get(0) + side * battle_cull::kRetailWidth - 160) << 12) / distance + 160 - x;
+        if (inRows && inMargin(x + shift)) {
+          dust(x + shift, y, large, speckShade);
+        }
+        if (trail && inMargin(lastX + shift)) {
+          dust(lastX + shift, lastY, large, speckShade >> 1);
+          if (inMargin(x - (x - lastX) * 2 + shift)) {
+            dust(x - (x - lastX) * 2 + shift, trailY, large, speckShade >> 2);
+          }
+        }
+      }
     }
     if (!still) {
       c.mem_w16(p.at + kLastX, static_cast<std::uint16_t>(x));
