@@ -15,7 +15,6 @@
 #include "render/battle_effects.h"
 #include "render/battle_projection.h"
 #include "render/battle_sky.h"
-#include "render/room_fade_skip.h"
 #include "runtime/session.h"
 
 #include <cstdlib>
@@ -124,10 +123,6 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!battle_effects::installBattleEffects(core)) {
     lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
-    std::abort();
-  }
-  if (!room_fade_skip::installRoomFadeSkip(core)) {
-    lucent::error("vagrant-owners", "BATTLE room fade skip was not installed");
     std::abort();
   }
   if (!stick_camera::installStickCamera(core)) {

@@ -65,7 +65,6 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | guest RAM reads | `game/render/guest_ram.h` | `readGuest<N>` for the render owners |
 | battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` and tiled backdrop `0x8009147C` (native, rejects widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
 | battle effects | `game/render/battle_effects.*` | the scanline pass `0x800BB874` (packets re-spanned) and the room particle passes natively, their seen test on the widened columns: rain `0x8008F440`, snow `0x8008FDC4`, embers `0x8008FAC8`, screen-space dust `0x80090434` (and its 320-column repeats in the margins) |
-| room fade skip | `game/render/room_fade_skip.*` | Start during a warp's fades (`vs_battle_screenTransitionStep` 1, 2, 4) ends them through `drawScreenTransition` `0x8006D0A4` at speed 255 |
 | battle packets | `game/render/battle_packets.*` | BATTLE's packet scratch for the native passes: cursor, OT, view matrix, AddPrim, insertTPage, RotTransPers and its SWC2 with the vertex place, RotTrans, rsin/rcos |
 | `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point; `start prologue` (the index past the last save point): TITLE's New Game exit (`setTitleExitFlags(0)`) |
 | `TitleExecPhase` | `game/title/title_exec_phase.*` | TITLE `vs_title_exec` after the save check, as guest code; reports the option it returned |

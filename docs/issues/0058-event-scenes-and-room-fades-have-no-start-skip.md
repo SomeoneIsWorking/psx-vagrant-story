@@ -43,21 +43,11 @@ Shown (hidden, unpaced, Start tapped whenever `scriptSkipMode` read 1, `scratch/
 
 No unmarked scene was met on these routes; one that is found stays unskippable and is listed here.
 
-**Room fades: `game/render/room_fade_skip.cpp`.** `vs_battle_exec` reads no field input while a warp fades
-(`vs_battle_screenTransitionStep` 1 and 2 out, 4 in), so retail ignores Start there. `drawScreenTransition`
-`0x8006D0A4` (new in the decomp's findings) draws the fade, then steps the alpha by `vs_battle_screenTransitionSpeed`;
-the owner wraps it and, on Start during those steps, sets the speed to 255, the speed the script skip's own fade out
-uses, so the fade ends on that step through retail's terminal branch (alpha 255 ends the room loop, alpha 0 gives step
-0). `warpToMap` set that speed and the warp in keeps it, so one Start also takes the warp in at once.
+**Room fades: not skipped, by the user's word (2026-12-16).** A Start skip for warp fades was built
+(`c6697ee`, wrapping `drawScreenTransition` `0x8006D0A4` to set `vs_battle_screenTransitionSpeed` to 255) and taken out
+the same day: the user found it unnecessary. Room fades play as retail plays them; the RE stays in the decomp's findings.
 
 A script's fades stay unskippable: step 5 (out) and 7 (in, the arrival fade of a room with an entry script) run under
 the field's input, where Start already has a retail meaning, free look in free roam (`initBattleCameraTransition`) or
 the scene's skip in a marked section. Skipping step 7 with Start was tried and entered free look on the same press.
 
-Shown (`start 0`, then `warp save point 2, 4 or 9`, paused and stepped one frame at a time, hidden, unpaced,
-`scratch/sceneskip/`): without Start the warp out to save point 2 ran 27 frames (alpha 40 to 255 at speed 8,
-`fade0_plain.log`); with Start on its first caught frame the alpha reached 255 on the next step, for the warp within a
-zone (step 1, save point 2) and between zones (step 2, save points 4 and 9) (`fadeH*_tap.log`), and each arrival came
-up in its room with the HUD (`arrivals_after_warp_out_skip.png`). Every save point arrival fades in through its entry
-script (step 7), so the warp in (step 4, a door into a room with no entry script) is not shown in a picture; it takes
-the speed the skipped warp out left.
