@@ -3,6 +3,7 @@
 #include "core.h"
 #include "execution/dynarec_dispatch.h"
 #include "game.h"
+#include "logic_frame.h"
 #include "runtime/session.h"
 
 #include <cstdlib>
@@ -13,10 +14,6 @@ namespace {
 
 void serviceAudio(Core &core) {
   core.game->spu_audio.frame();
-}
-
-void serviceInput(Core &core) {
-  core.game->pad.serviceFrame();
 }
 
 void present(Core &core, std::uint32_t fields) {
@@ -37,7 +34,6 @@ void resumePhases(Core &core) {
 
 FrameDriver::Services FrameDriver::productionServices() {
   return {
-      .input = serviceInput,
       .audio = serviceAudio,
       .present = present,
       .libDs = serviceLibDs,
@@ -54,7 +50,7 @@ FrameDriver::FrameDriver(Game &game, Services services) : game_(game), services_
 }
 
 void FrameDriver::requireServices(const Services &services) {
-  if (services.input && services.audio && services.present && services.libDs && services.resumeResident &&
+  if (services.audio && services.present && services.libDs && services.resumeResident &&
       services.call4) {
     return;
   }
@@ -68,14 +64,12 @@ std::string FrameDriver::armWarp(std::size_t savePoint) {
 
 void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   // Host frame index for diagnostics and audio; never touches the guest VBlank counter at 0x80032114.
-  game_.timing.logicFrame = frame;
+  psx::frame::LogicFrame::begin(game_, frame);
   game_.timing.frameTick();
-  core.rsub.otAttr.beginLogicFrame(frame);
 
   // The fields of the last step's guest VSync(n) (vs_main_gametimeUpdate passes BATTLE's tick speed), or of a turn
   // that ran out without one.
   const std::uint32_t fields = game_.timing.takeStepFields();
-  services_.input(core);
   for (std::uint32_t field = 0; field < fields; ++field) {
     services_.audio(core);
   }

@@ -11,7 +11,7 @@ class Game;
 
 namespace vagrant {
 
-// One guest frame: input, audio per field, the one paced presentation commit of the fields the guest's last VSync(n)
+// One guest frame: LogicFrame::begin (clock, OT spans, pad), audio per field, the one paced presentation commit of the fields the guest's last VSync(n)
 // spans, the libds field service, an armed warp, then the resident/TITLE/BATTLE phases resume to their next wait.
 class FrameDriver final : public psx::game::FrameDriver {
 public:
@@ -19,7 +19,6 @@ public:
   struct Services {
     using FieldService = void (*)(Core &);
 
-    FieldService input = nullptr;
     FieldService audio = nullptr;
     void (*present)(Core &, std::uint32_t fields) = nullptr;
     FieldService libDs = nullptr;

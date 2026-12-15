@@ -9,7 +9,7 @@ Product path: `run.sh` → `tools/run.py` (provision, build) → the framework m
 `vagrant::Runtime` (`admitExecutable`, `registerOverrides`, `startProgram`) → `vagrant::FrameDriver::stepFrame`
 once per display field on psxport's Lightrec executor.
 
-Frame loop: cadence owned. Each step commits the fields of the guest's last VSync `0x8001F6C4` (`Timing::takeStepFields`; the frame wait in `vs_main_gametimeUpdate` `0x8004261C`), then resumes the resident/TITLE/BATTLE phases to the next one; the per-frame calls are still guest code (issue 0054).
+Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits the fields of the guest's last VSync `0x8001F6C4` (`Timing::takeStepFields`; the frame wait in `vs_main_gametimeUpdate` `0x8004261C`), then resumes the resident/TITLE/BATTLE phases, whose update and draw run as guest code to their next wait (issue 0054).
 
 ## Placement rules
 
@@ -33,7 +33,7 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | `vagrant::Runtime` | `game/runtime/runtime.*` | The `GameRuntime`: header check and resident publication (`admitExecutable`), `startProgram` into `ResidentPhase`, `StockVSync`/`StockLibcd`/`StockDmaCallbacks` bound at this executable's addresses, `CD_cw`, `deliverPad`, Record, the widescreen policy, the `warp` command, the run-end OT census |
 | `vagrant::Session`, `session(core)` | `game/runtime/session.*` | Per-Core owners: overlay residency, libds field, resident/TITLE/save phases, the exec tail, BATTLE projection |
 | `TitleState` | `game/runtime/title_state.*`, `state_codec.h` | The machine state's `vagrant.host` section (`Runtime::nativeState`): the overlay slots, libds field and resident/TITLE/BATTLE phases with their suspended guest calls; a load stages owner copies, `restored` adopts them, rebuilds the slots through `OverlayImages::adoptRestored` and installs a restored BATTLE generation's owners |
-| `vagrant::FrameDriver` | `game/frame/frame_driver.*` | One guest frame: input, audio per field, the one `presentation.commit` of the last wait's fields, CD IRQ poll, libds field, an armed warp, then the phases resume |
+| `vagrant::FrameDriver` | `game/frame/frame_driver.*` | One guest frame: `LogicFrame::begin` (clock, OT spans, pad), audio per field, the one `presentation.commit` of the last wait's fields, CD IRQ poll, libds field, an armed warp, then the phases resume |
 | `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point>` |
 | `LocationWarp` | `game/frame/location_warp.*` | The save point arrival: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
 | facts | `game/frame/vsync_facts.h` | libetc `VSync` and the field counter it polls |
@@ -76,7 +76,7 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | Hop | Owner |
 |---|---|
 | product spine | `ProductHost` → `TitleSession`: `admitExecutable` → `registerOverrides` → `startProgram` |
-| field | `FrameDriver::stepFrame`: `logicFrame`, `pad.serviceFrame`, `spu_audio.frame` per field, `presentation.commit` (paces the `Timing::takeStepFields` fields through `GameRuntime::presentDeadline`), `hle.irqPoll` on `PW_IRQ`, `LibDsField::serviceField` per field, warp, `TitleSplashPhase` + `ResidentPhase::advanceAfterField` |
+| field | `FrameDriver::stepFrame`: `LogicFrame::begin`, `spu_audio.frame` per field, `presentation.commit` (paces the `Timing::takeStepFields` fields through `GameRuntime::presentDeadline`), `hle.irqPoll` on `PW_IRQ`, `LibDsField::serviceField` per field, warp, `TitleSplashPhase` + `ResidentPhase::advanceAfterField` |
 | guest that spans fields | `GuestPhase` over a resumable call; a VSync or a spent turn suspends it, the next field resumes it |
 | presentation | psxport's record path replays the guest's GP0 output; one commit per field, at 30 or 15 fps as the game chooses |
 

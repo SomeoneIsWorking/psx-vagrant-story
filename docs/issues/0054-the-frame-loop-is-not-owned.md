@@ -1,9 +1,9 @@
 ---
 id: 0054
 title: The frame loop is not owned
-status: open
+status: resolved
 created: 2026-10-28
-updated: 2026-12-05
+updated: 2026-12-16
 ---
 
 # 0054 — The frame loop is not owned
@@ -54,3 +54,25 @@ fields.
 ## Transcripts (2026-12-05)
 No user report. The logs show the 2026-10-28 cadence conversion recorded above, and on 2026-12-02 psxport issue 0214
 (open) found this driver begins its logic frame outside `LogicFrame::begin`. Stays open.
+
+## Resolution (2026-12-16)
+
+The loop meets the workspace rule ("Each title owns its frame loop"): `FrameDriver::stepFrame` runs the guest's
+update and draw by resuming the resident/TITLE/BATTLE phase to its next wait, the wait is replaced rather than
+emulated (`StockVSync` notes `VSync(n)` with `Timing::noteVSyncWait` and suspends the turn, so no guest spin runs),
+and the step commits `Timing::takeStepFields()`, which ends an overrun frame on the field the guest clock reached.
+The update and draw stay guest code inside a resumable call on purpose: BATTLE's frame body is the inline loop of
+`vs_battle_exec` (146C.c), and its menus, event scripts and loaders wait inside nested loops
+(`vs_main_gametimeUpdate(0)` at 146C.c 5927, 6385, 6465, 6561, 14713, 15162, 15377), which a host loop calling a
+per-frame function could not resume. No guest field spin exists in the decompiled code (`Timing::noteFieldSpin` has
+nothing to replace): every `VSync(-1)` read sits inside a `VSync(0)` loop, and TITLE's `while (VSync(1) < 248)` polls
+the line count inside one field.
+
+What was left: the driver began its logic frame inline (psxport issue 0214). It now calls
+`psx::frame::LogicFrame::begin` (clock, OT spans, pad) and then `Timing::frameTick`; the separate input service is gone.
+
+Shown (hidden, unpaced, `start 0` then `warp save point 2`, two runs, `scratch/sceneskip/fade0_*`): both boot,
+take the title, reach BATTLE, warp through the location transition and end with `budget_exit: exits=0` in the
+executor ledger (the executor counts an exit each time a turn spends its field budget), so every guest turn ended at
+the guest's own wait; `[playcheck] cadence:` shows BATTLE at 0.50 logic ticks per vblank (two fields a frame) and
+TITLE's 60 Hz loops at 1.00.
