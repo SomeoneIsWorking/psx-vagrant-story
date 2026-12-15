@@ -32,7 +32,7 @@ zone bounds (`clampPositionToZoneBounds`), so Ashley stood off screen, and free 
 void: the guest's OT held 12 primitives against 796 in free roam. The port, the replay, the recompiler and every
 BATTLE owner were cleared first (interpreter, fps60 off and each owner withheld all stayed black).
 
-Fixed by reading the location from the word as BATTLE receives it (`fix(warp): save point arrivals take MENU0's
-location, not the next one`). Proof, `scratch/freelook/fx1` (`start 3`, `warp save point 3`, ires 0, fps60, sink
+Fixed by reading the location from the word as BATTLE receives it (`7674411`). Proof, `scratch/freelook/fx1` (`start 3`, `warp save point 3`, ires 0, fps60, sink
 3840x2160, hidden, unpaced): location 28, Ashley on the save point circle, free look shows the room from her eyes,
-the right stick turns it (yaw 2048 to 2384), and the exit returns to the follow camera; `start 0` (`fx_sp0`) the same.
+the right stick turns it (yaw 2048 to 2384), and the exit returns to the follow camera; `start 0` (`fx_sp0`) the same. With `aspect = 3` (`fxw2`) free look fills the
+widened canvas.
