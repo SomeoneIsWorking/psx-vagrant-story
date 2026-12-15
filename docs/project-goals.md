@@ -56,6 +56,18 @@ oracle comparison.
 
 Contributing state: S017.
 
+## G006 — Right-stick camera
+
+The user asked (2026-12-15) for a right-stick camera like C-12's and Spyro's: the right stick turns the field camera
+around Ashley and tilts it, stick up looking up, in free roam and in battle mode, and looks around in free look. It
+drives the game's own camera angles, the ones L1/R1 and free look turn, proportionally to the stick; on release the
+camera stays where it was left until the game's own logic moves it. It is a setting, on by default, in the settings
+menu; off plays as before.
+
+Writing the camera matrix past the game's logic, or touching the projection word, does not satisfy this goal.
+
+Contributing state: S018.
+
 ## Constraints
 
 - The gameplay product executes guest instructions only through psxport's dynarec and contains no

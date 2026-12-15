@@ -26,6 +26,7 @@ Title hops only. Each row is where Vagrant Story joins a psxport feature hop (`p
 | hop | joins | owner |
 |---|---|---|
 | 1 | psxport F-INPUT.1 | `game/input/pad_buffers.cpp:PadBuffers::deliver` — `StockPadBuffers` at `0x8005DFF0`/`0x8005E012`, button bytes swapped to the driver's order |
+| 2 | psxport F-INPUT.1 | `game/runtime/runtime.cpp:Runtime::analogPad`, `hostOwnsRightStick` — the DualShock analog packet and the right stick kept for `game/camera/stick_camera.cpp` |
 
 ## F-CD
 

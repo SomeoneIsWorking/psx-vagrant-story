@@ -23,6 +23,7 @@ add_library(vagrant_game STATIC
   game/boot/game_time.cpp
   game/boot/guest_rect.cpp
   game/boot/resident_phase.cpp
+  game/camera/stick_camera.cpp
   game/cd/cd_command.cpp
   game/cd/ds_control.cpp
   game/cd/libds_field.cpp
@@ -54,6 +55,7 @@ add_library(vagrant_game STATIC
   game/save/title_memcard_init.cpp
   game/save/title_save_check.cpp
   game/title/save_point_start.cpp
+  game/title/settings.cpp
   game/title/title_exec_phase.cpp)
 target_include_directories(vagrant_game PUBLIC game)
 target_link_libraries(vagrant_game PUBLIC psxport)

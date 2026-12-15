@@ -13,6 +13,7 @@
 #include "render/battle_cards.h"
 #include "render/battle_menu.h"
 #include "runtime/session.h"
+#include "title/settings.h"
 
 #include <lucent/log.h>
 
@@ -119,6 +120,18 @@ psx::present::PresentationAspect AspectPolicy::presentationAspect(const Core &co
     return psx::present::PresentationAspect::Standard4x3;
   }
   return psx::present::GuestWidescreenProjection::presentationAspect(core);
+}
+
+bool Runtime::analogPad() const {
+  return rightStickCameraOn();
+}
+
+bool Runtime::hostOwnsRightStick() const {
+  return rightStickCameraOn();
+}
+
+std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
+  return vagrant::titleIntSettings();
 }
 
 const psx::present::GuestWidescreenProjection *Runtime::guestWidescreenProjection() const {

@@ -37,6 +37,11 @@ public:
   std::unique_ptr<psx::game::TitleSessionState> createSession(Game &game) override;
   std::unique_ptr<psx::game::FrameDriver> createFrameDriver(Game &game) override;
   void deliverPad(Core &core, const psx::input::PadDelivery &delivery) override;
+  // With the right-stick camera the pad is a DualShock in analog mode, which the pad code reads: the left stick walks,
+  // and in free look it looks. The right stick turns the camera instead of entering free look as retail's R3.
+  bool analogPad() const override;
+  bool hostOwnsRightStick() const override;
+  std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
 
   // The canvas holds the margins and BATTLE's culls widen what is drawn; the projection word is gameplay state.
   const psx::present::GuestWidescreenProjection *guestWidescreenProjection() const override;

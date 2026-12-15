@@ -2,6 +2,7 @@
 
 #include "boot/game_heap.h"
 #include "boot/resident_facts.h"
+#include "camera/stick_camera.h"
 #include "cd/cd_facts.h"
 #include "cd/disk_loads.h"
 #include "cd/ds_control.h"
@@ -112,6 +113,10 @@ void loadBattleProgramsOverride(Core *core) {
     }
     if (!battle_effects::installBattleEffects(*core)) {
       lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
+      std::abort();
+    }
+    if (!stick_camera::installStickCamera(*core)) {
+      lucent::error("vagrant-owners", "BATTLE camera orbit input and free look were not installed");
       std::abort();
     }
     if (!DrawReplay::install(*core)) {

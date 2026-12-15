@@ -54,6 +54,8 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | `OverlayImages` | `game/images/overlay_images.*` | TITLE/BATTLE/INITBTL and the effect plugins (`plugin_catalog.inc`, read at 0x800F9800) residency: authenticate, publish, retire the replaced generation |
 | transfers | `game/images/title_transfer.*`, `battle_transfer.*` | TITLE.PRG and BATTLE.PRG+INITBTL.PRG reads published as images |
 | `PadBuffers` | `game/input/pad_buffers.*` | `StockPadBuffers` at the PadInitDirect buffers, button bytes in this driver's order |
+| stick camera | `game/camera/stick_camera.*`, `camera_facts.h` | The right stick on BATTLE's own camera angles: after `cameraOrbitInput` `0x8006E158` (yaw, room pitch range) and before `firstPersonLook` `0x8006EC7C` |
+| title settings | `game/title/settings.*` | The settings-menu rows (`Right-stick camera`) through the config owner; `Runtime::analogPad`/`hostOwnsRightStick` follow it |
 | `TitleSplashPhase` | `game/render/title_splash.*` | The publisher/developer splash, one host field per retail VSync |
 | `BattleProjectionOwner` | `game/render/battle_projection.*` | Observes the four resident SDK leaves that publish the 4:3 viewport |
 | battle cull | `game/render/battle_cull.*` | BATTLE's room quad reject `0x80098014`, widened by the canvas margin |
@@ -81,7 +83,8 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 
 | Concern | Owner |
 |---|---|
-| host pad | psxport `Pad::serviceFrame`, then `Runtime::deliverPad` → `PadBuffers` |
+| host pad | psxport `Pad::serviceFrame`, then `Runtime::deliverPad` → `PadBuffers`; analog (ID 0x73) while the right-stick camera is on, the right stick centred for the guest |
+| right-stick camera | `stick_camera` overrides on the BATTLE generation, installed with the other BATTLE owners in `loadBattleProgramsOverride` |
 | libcd | `StockLibcd` (`CdSync` stock; `CD_cw` wrapped by `cd::handleCdCommand`); reads are synchronous |
 | libds | `LibDsField` per field; `DsControlB` native |
 | memory card | `TitleSaveCheck` → `TitleMemcardInit`; psxport libcard HLE delivers the card events |
