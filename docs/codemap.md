@@ -34,7 +34,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `vagrant::Session`, `session(core)` | `game/runtime/session.*` | Per-Core owners: overlay residency, libds field, resident/TITLE/save phases, the exec tail, BATTLE projection |
 | `TitleState` | `game/runtime/title_state.*`, `state_codec.h` | The machine state's `vagrant.host` section (`Runtime::nativeState`): the overlay slots, libds field and resident/TITLE/BATTLE phases with their suspended guest calls; a load stages owner copies, `restored` adopts them, rebuilds the slots through `OverlayImages::adoptRestored` and installs a restored BATTLE generation's owners |
 | `vagrant::FrameDriver` | `game/frame/frame_driver.*` | One guest frame: `LogicFrame::begin` (clock, OT spans, pad), audio per field, the one `presentation.commit` of the last wait's fields, CD IRQ poll, libds field, an armed warp, then the phases resume |
-| `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point>` |
+| `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point | prologue>` |
 | `LocationWarp` | `game/frame/location_warp.*` | The save point arrival: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
 | facts | `game/frame/vsync_facts.h` | libetc `VSync` and the field counter it polls |
 | `DrawReplay` | `game/frame/draw_replay.*` | BATTLE's replay frame: the camera track, sampled at the draw tail's entry, the model pass's scope for `ActorMotion`, and the texture animation withheld from in-betweens |
@@ -66,7 +66,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` and tiled backdrop `0x8009147C` (native, rejects widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
 | battle effects | `game/render/battle_effects.*` | the scanline pass `0x800BB874` (packets re-spanned) and the room particle passes natively, their seen test on the widened columns: rain `0x8008F440`, snow `0x8008FDC4`, embers `0x8008FAC8`, screen-space dust `0x80090434` (and its 320-column repeats in the margins) |
 | battle packets | `game/render/battle_packets.*` | BATTLE's packet scratch for the native passes: cursor, OT, view matrix, AddPrim, insertTPage, RotTransPers and its SWC2 with the vertex place, RotTrans, rsin/rcos |
-| `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point |
+| `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point; `start prologue` (the index past the last save point): TITLE's New Game exit (`setTitleExitFlags(0)`) |
 | `TitleExecPhase` | `game/title/title_exec_phase.*` | TITLE `vs_title_exec` after the save check, as guest code; reports the option it returned |
 | save phases | `game/save/title_save_check.*`, `title_memcard_init.*` | `_saveFileExists` and `_initMemcard` with finite reads in place of the CD queue |
 | tools | `tools/` | Launcher, disc resolution and provisioning |

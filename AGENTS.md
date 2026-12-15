@@ -60,7 +60,7 @@ one scoped `superCall`, image-generation invalidation with an unchanged-generati
 guest-VSync violations, and independent CPU/device-state comparison.
 
 To reach a map, send `start <0..34>` before the title menu opens (a new game continued at that save
-point, `vagrant::SavePointStart`), then `warp save point <0..34>` (`warp ?` lists them) on the control
+point, `vagrant::SavePointStart`; `start 35`, named `prologue`, takes TITLE's New Game exit instead), then `warp save point <0..34>` (`warp ?` lists them) on the control
 channel; `vagrant::LocationWarp` takes it through BATTLE's own location transition at a field boundary
 once Ashley is in free roam, at the location and tile MENU0's Teleportation passes (issue 0062). Save point 1 faulted at 0x00000001 once and
 has since loaded in two runs (issue 0052).

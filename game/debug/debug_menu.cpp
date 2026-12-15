@@ -37,15 +37,18 @@ DebugMenu::DebugMenu() {
   });
   verb({
       .name = "start",
-      .summary = "Start a new game at a save point, armed before the title menu opens",
+      .summary = "Start a new game at a save point or the prologue, armed before the title menu opens",
       .params = {psx::game::DebugParam::named("save point",
                                               {.count =
                                                    [](Core &) {
-                                                     return static_cast<int>(LocationWarp::kSavePoints.size());
+                                                     return static_cast<int>(SavePointStart::newGameIndex()) + 1;
                                                    },
                                                .name =
                                                    [](Core &, int point) {
-                                                     return lucent::format("save point {}", point);
+                                                     return static_cast<std::size_t>(point) ==
+                                                                    SavePointStart::newGameIndex()
+                                                                ? std::string("prologue")
+                                                                : lucent::format("save point {}", point);
                                                    }})},
       .run =
           [](const psx::game::DebugCall &call) {

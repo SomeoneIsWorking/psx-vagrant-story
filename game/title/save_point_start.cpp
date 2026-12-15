@@ -9,8 +9,15 @@
 
 namespace vagrant {
 
+std::size_t SavePointStart::newGameIndex() {
+  return LocationWarp::kSavePoints.size();
+}
+
 std::string SavePointStart::arm(std::size_t index) {
   armed_ = index;
+  if (index == newGameIndex()) {
+    return "ok: new game armed at the prologue";
+  }
   return lucent::format(
       "ok: new game armed at save point {} (location {})", index, LocationWarp::target(index).location);
 }
@@ -22,6 +29,11 @@ std::uint32_t SavePointStart::take(Core &core, Call1 call1) {
   }
   const std::size_t index = *armed_;
   armed_.reset();
+  if (index == newGameIndex()) {
+    (void)call1(core, title_exec::kSetTitleExitFlags, title_exec::kOptionNewGame);
+    lucent::info("vagrant-start", "new game: the prologue");
+    return title_exec::kOptionNewGame;
+  }
   const LocationWarp::Target to = LocationWarp::target(index);
   const std::uint32_t zone = core.mem_r8(LocationWarp::kLocationZoneMapIds + to.location * 2u);
   const std::uint32_t map = core.mem_r8(LocationWarp::kLocationZoneMapIds + to.location * 2u + 1u);
