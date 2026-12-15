@@ -1,5 +1,6 @@
 #include "execution/dynarec_dispatch.h"
 
+#include "blob_codec.h"
 #include "core.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
@@ -121,6 +122,18 @@ ContinuationStep ResumableContinuation::advance() {
     break;
   }
   return {ContinuationStep::Kind::Refused, 0u, step.guestPc, step.detail};
+}
+
+void ResumableContinuation::save(psx::platform::BlobWriter &out) const {
+  call_.save(out);
+}
+
+bool ResumableContinuation::load(Core &core, psx::platform::BlobReader &in, std::string &error) {
+  if (!call_.load(core, in, error)) {
+    return false;
+  }
+  core_ = &core;
+  return true;
 }
 
 bool hasNativeOverride(Core &core, psx::cpu::ImageIdentity image, std::uint32_t address) {

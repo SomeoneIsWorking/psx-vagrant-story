@@ -2,6 +2,7 @@
 
 #include "core.h"
 #include "runtime/session.h"
+#include "runtime/state_codec.h"
 #include "save/title_memcard_facts.h"
 
 #include <cstdlib>
@@ -99,6 +100,18 @@ std::uint32_t TitleMemcardInit::invoke(Core &core, std::uint32_t init) {
   }
   lucent::error("vagrant-title-save", "TITLE _initMemcard polled before initialization");
   std::abort();
+}
+
+void TitleMemcardInit::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+}
+
+bool TitleMemcardInit::load(psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, TitleMemcardInitState::Complete)) {
+    error = "the TITLE _initMemcard phase is not one this build knows";
+    return false;
+  }
+  return true;
 }
 
 } // namespace vagrant

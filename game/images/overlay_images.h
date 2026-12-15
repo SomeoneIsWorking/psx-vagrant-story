@@ -1,5 +1,6 @@
 #pragma once
 
+#include "blob_codec.h"
 #include "image_identity.h"
 
 #include <array>
@@ -8,6 +9,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <vector>
 
 class Core;
 
@@ -30,6 +32,13 @@ struct OverlayLoadResult {
   explicit operator bool() const {
     return identity.has_value();
   }
+};
+
+// Which kind each overlay slot holds, and the plugin last adopted, for a machine state.
+struct OverlayResidency {
+  std::array<std::optional<OverlayKind>, 3> slots{};
+  std::string pluginName;
+  std::uint32_t pluginBase = 0;
 };
 
 // One overlay residency owner per Core; a load replaces the previous image in its slot only after identity checks.
@@ -59,8 +68,19 @@ public:
   // The generation `kind` holds now, or nothing when another image owns its slot.
   std::optional<psx::cpu::ImageIdentity> resident(OverlayKind kind) const;
 
+  OverlayResidency residency() const;
+  static void saveResidency(psx::platform::BlobWriter &out, const OverlayResidency &residency);
+  // False with `error` set when a slot kind or the plugin is not one this build publishes.
+  static bool loadResidency(psx::platform::BlobReader &in, OverlayResidency &residency, std::string &error);
+  // After a loaded state's RAM and images: each slot `residency` names takes the generation the image catalog now holds
+  // at its base, checked against that image's authenticated name and digest. Returns the kinds whose generation is not
+  // the one this owner held, so their native owners are installed again.
+  std::vector<OverlayKind> adoptRestored(const OverlayResidency &residency);
+
 private:
   const OverlaySpec *specFor(OverlayKind kind) const;
+  // The spec `kind` would have at slot `slot` for an image named `name`; plugins come from the catalogue.
+  std::optional<OverlaySpec> specAt(OverlayKind kind, std::size_t slot, const std::string &name) const;
   OverlayLoadResult publishTransfer(OverlayKind kind, std::span<const std::uint8_t> sectors, bool alreadyResident);
   OverlayLoadResult publish(OverlayKind kind,
                             std::span<const std::uint8_t> imageBytes,

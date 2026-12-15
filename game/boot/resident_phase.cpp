@@ -10,6 +10,7 @@
 #include "images/title_transfer.h"
 #include "render/title_splash_facts.h"
 #include "runtime/session.h"
+#include "runtime/state_codec.h"
 
 #include <array>
 #include <cstdlib>
@@ -359,6 +360,30 @@ void ResidentPhase::advanceAfterField(Core &core) {
   }
   finishLoadingScreen(core);
   beginMenuSound(core);
+}
+
+void ResidentPhase::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+  out.u32(loadingFieldsRemaining_);
+  out.u32(diskResetFieldsRemaining_);
+  out.u32(menuLoadIndex_);
+  out.u32(menuLoadBuffer_);
+}
+
+bool ResidentPhase::load(psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, ResidentPhaseState::ExecTitleTailRunning)) {
+    error = "the resident phase is not one this build knows";
+    return false;
+  }
+  loadingFieldsRemaining_ = in.u32();
+  diskResetFieldsRemaining_ = in.u32();
+  menuLoadIndex_ = in.u32();
+  menuLoadBuffer_ = in.u32();
+  if (menuLoadIndex_ > kMenuLoads.size()) {
+    error = "the menu sound load index is past _initSound's banks";
+    return false;
+  }
+  return in.decoded("resident phase", error);
 }
 
 } // namespace vagrant

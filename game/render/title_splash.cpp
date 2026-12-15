@@ -4,6 +4,7 @@
 #include "boot/resident_facts.h"
 #include "core.h"
 #include "render/title_splash_facts.h"
+#include "runtime/state_codec.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -150,6 +151,24 @@ void TitleSplashPhase::advanceAfterField(Core &core) {
     return;
   }
   finishEnvironment(core);
+}
+
+void TitleSplashPhase::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+  out.u32(fieldIndex_);
+  out.u8(monoSound_);
+  out.u8(vibrationOn_);
+}
+
+bool TitleSplashPhase::load(psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, TitleSplashState::Complete)) {
+    error = "the title splash phase is not one this build knows";
+    return false;
+  }
+  fieldIndex_ = in.u32();
+  monoSound_ = in.u8();
+  vibrationOn_ = in.u8();
+  return in.decoded("title splash", error);
 }
 
 } // namespace vagrant

@@ -72,4 +72,15 @@ void LibDsField::completeOwedCommand(Core &core) {
   services_.call2(core, callback, kCdlComplete, kSyncResult);
 }
 
+void LibDsField::save(psx::platform::BlobWriter &out) const {
+  out.boolean(initialized_);
+  out.boolean(completionOwed_);
+}
+
+bool LibDsField::load(psx::platform::BlobReader &in, std::string &error) {
+  initialized_ = in.boolean();
+  completionOwed_ = in.boolean();
+  return in.decoded("libds field", error);
+}
+
 } // namespace vagrant::cd

@@ -22,6 +22,9 @@ public:
   // Runs one field. `Suspended` carries whether the guest stopped at its own VSync; `Returned` carries `$v0`.
   ContinuationStep advance();
 
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(Core &core, psx::platform::BlobReader &in, std::string &error);
+
 private:
   std::unique_ptr<GuestContinuation> continuation_;
   std::string owner_;

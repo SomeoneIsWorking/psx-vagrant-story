@@ -142,6 +142,10 @@ psx::present::ReplayFrame *Runtime::replayFrame(Core &core) {
   return &session(core).drawReplay.frame();
 }
 
+psx::state::NativeStatePort *Runtime::nativeState(Core &core) const {
+  return &session(core).titleState;
+}
+
 bool Runtime::sealedFrameIsCut(Core &core) const {
   return session(core).drawReplay.cuts().takeSealed();
 }

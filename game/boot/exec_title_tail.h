@@ -4,6 +4,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 
 class Core;
 
@@ -28,6 +29,10 @@ public:
   bool suspendedAtField() const {
     return suspendedAtField_;
   }
+
+  // The machine-state fields; `load` fills a staged owner, which the title section adopts after every section loaded.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(Core &core, psx::platform::BlobReader &in, std::string &error);
 
 private:
   dynarec::GuestPhase phase_;

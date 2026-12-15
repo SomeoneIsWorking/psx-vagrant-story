@@ -1,7 +1,10 @@
 #include "execution/guest_phase.h"
 
+#include "blob_codec.h"
+
 #include <cstdlib>
 #include <lucent/log.h>
+#include <vector>
 
 namespace vagrant::dynarec {
 
@@ -23,6 +26,21 @@ ContinuationStep GuestPhase::advance() {
     std::abort();
   }
   return step;
+}
+
+void GuestPhase::save(psx::platform::BlobWriter &out) const {
+  out.blob({reinterpret_cast<const std::uint8_t *>(owner_.data()), owner_.size()});
+  continuation_->save(out);
+}
+
+bool GuestPhase::load(Core &core, psx::platform::BlobReader &in, std::string &error) {
+  std::vector<std::uint8_t> owner;
+  in.blob(owner);
+  if (!in.decoded("guest phase", error) || !continuation_->load(core, in, error)) {
+    return false;
+  }
+  owner_.assign(owner.begin(), owner.end());
+  return true;
 }
 
 } // namespace vagrant::dynarec

@@ -1,8 +1,10 @@
 #pragma once
 
+#include "blob_codec.h"
 #include "cd/native_file.h"
 
 #include <cstdint>
+#include <string>
 
 class Core;
 
@@ -55,6 +57,10 @@ public:
   std::uint32_t loadingFieldsRemaining() const {
     return loadingFieldsRemaining_;
   }
+
+  // The machine-state fields; `load` fills a staged owner, which the title section adopts after every section loaded.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
 
 private:
   static void requireServices(const ResidentCallServices &services);

@@ -103,26 +103,7 @@ void loadBattleProgramsOverride(Core *core) {
   const OverlayLoadResult loaded = readAndLoadBattle(*core, session(*core).overlayImages, cd::readDiscSector);
   if (loaded) {
     lucent::info("vagrant-owners", "BATTLE.PRG and INITBTL.PRG loaded as published images");
-    if (!battle_cull::installBattleCull(*core)) {
-      lucent::error("vagrant-owners", "BATTLE room quad reject was not installed");
-      std::abort();
-    }
-    if (!battle_sky::installBattleSky(*core)) {
-      lucent::error("vagrant-owners", "BATTLE sky dome and backdrop were not installed");
-      std::abort();
-    }
-    if (!battle_effects::installBattleEffects(*core)) {
-      lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
-      std::abort();
-    }
-    if (!stick_camera::installStickCamera(*core)) {
-      lucent::error("vagrant-owners", "BATTLE camera orbit input and free look were not installed");
-      std::abort();
-    }
-    if (!DrawReplay::install(*core)) {
-      lucent::error("vagrant-owners", "BATTLE draw tail replay was not installed");
-      std::abort();
-    }
+    installBattleNativeOwners(*core);
     return;
   }
   lucent::error("vagrant-owners", "BATTLE.PRG/INITBTL.PRG load refused: {}", loaded.detail);
@@ -130,6 +111,29 @@ void loadBattleProgramsOverride(Core *core) {
 }
 
 } // namespace
+
+void installBattleNativeOwners(Core &core) {
+  if (!battle_cull::installBattleCull(core)) {
+    lucent::error("vagrant-owners", "BATTLE room quad reject was not installed");
+    std::abort();
+  }
+  if (!battle_sky::installBattleSky(core)) {
+    lucent::error("vagrant-owners", "BATTLE sky dome and backdrop were not installed");
+    std::abort();
+  }
+  if (!battle_effects::installBattleEffects(core)) {
+    lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
+    std::abort();
+  }
+  if (!stick_camera::installStickCamera(core)) {
+    lucent::error("vagrant-owners", "BATTLE camera orbit input and free look were not installed");
+    std::abort();
+  }
+  if (!DrawReplay::install(core)) {
+    lucent::error("vagrant-owners", "BATTLE draw tail replay was not installed");
+    std::abort();
+  }
+}
 
 NativeOwnerRegistration installResidentNativeOwners(Core &core, psx::cpu::ImageIdentity residentImage) {
   NativeOwnerRegistration registration;

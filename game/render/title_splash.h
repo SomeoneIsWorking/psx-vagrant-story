@@ -1,8 +1,10 @@
 #pragma once
 
+#include "blob_codec.h"
 #include "boot/resident_phase.h"
 
 #include <cstdint>
+#include <string>
 
 class Core;
 
@@ -31,6 +33,10 @@ public:
   bool complete() const {
     return state_ == TitleSplashState::Complete;
   }
+
+  // The machine-state fields; `load` fills a staged owner, which the title section adopts after every section loaded.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
 
 private:
   void beginPublisherField(Core &core);

@@ -1,6 +1,7 @@
 #include "title/title_exec_phase.h"
 
 #include "core.h"
+#include "runtime/state_codec.h"
 #include "title/title_exec_facts.h"
 
 #include <cstdlib>
@@ -48,6 +49,21 @@ void TitleExecPhase::advanceAfterField(Core &core) {
   selectedOption_ = step.value;
   state_ = TitleExecState::Complete;
   lucent::info("vagrant-title-exec", "TITLE vs_title_exec returned option {}", selectedOption_);
+}
+
+void TitleExecPhase::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+  out.u32(selectedOption_);
+  phase_.save(out);
+}
+
+bool TitleExecPhase::load(Core &core, psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, TitleExecState::Complete)) {
+    error = "the TITLE exec phase is not one this build knows";
+    return false;
+  }
+  selectedOption_ = in.u32();
+  return in.decoded("title exec", error) && phase_.load(core, in, error);
 }
 
 } // namespace vagrant

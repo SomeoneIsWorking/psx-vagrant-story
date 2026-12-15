@@ -1,6 +1,9 @@
 #pragma once
 
+#include "blob_codec.h"
+
 #include <cstdint>
+#include <string>
 
 class Core;
 
@@ -36,6 +39,10 @@ public:
   bool initialized() const {
     return initialized_;
   }
+
+  // The machine-state fields; `load` fills a staged owner, which the title section adopts after every section loaded.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
 
 private:
   static void requireServices(const LibDsFieldServices &services);

@@ -1,8 +1,10 @@
 #pragma once
 
+#include "blob_codec.h"
 #include "boot/resident_phase.h"
 
 #include <cstdint>
+#include <string>
 
 class Core;
 
@@ -27,6 +29,10 @@ public:
   TitleMemcardInitState state() const {
     return state_;
   }
+
+  // The machine-state fields; `load` fills a staged owner, which the title section adopts after every section loaded.
+  void save(psx::platform::BlobWriter &out) const;
+  bool load(psx::platform::BlobReader &in, std::string &error);
 
 private:
   void begin(Core &core);

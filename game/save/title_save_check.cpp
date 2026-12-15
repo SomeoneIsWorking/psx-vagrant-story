@@ -3,6 +3,7 @@
 #include "boot/game_time.h"
 #include "core.h"
 #include "runtime/session.h"
+#include "runtime/state_codec.h"
 #include "save/title_memcard_facts.h"
 #include "save/title_save_facts.h"
 
@@ -90,6 +91,24 @@ void TitleSaveCheck::advanceAfterField(Core &core) {
   } else if (state_ == TitleSaveCheckState::EventFieldWait) {
     finishEventField(core);
   }
+}
+
+void TitleSaveCheck::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+  out.u32(port_);
+  out.u32(eventState_);
+  out.boolean(saveFileExists_);
+}
+
+bool TitleSaveCheck::load(psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, TitleSaveCheckState::Complete)) {
+    error = "the TITLE save check phase is not one this build knows";
+    return false;
+  }
+  port_ = in.u32();
+  eventState_ = in.u32();
+  saveFileExists_ = in.boolean();
+  return in.decoded("title save check", error);
 }
 
 } // namespace vagrant

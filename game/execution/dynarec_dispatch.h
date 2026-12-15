@@ -11,6 +11,11 @@
 
 class Core;
 
+namespace psx::platform {
+class BlobReader;
+class BlobWriter;
+} // namespace psx::platform
+
 namespace vagrant::dynarec {
 
 // The title's adapter over psxport's per-Core dynarec executor; the only module that spells a budget, resolves an image
@@ -72,12 +77,17 @@ public:
   virtual ~GuestContinuation() = default;
   virtual void begin(Core &core, std::uint32_t entry, std::string_view owner, std::uint32_t returnPc) = 0;
   virtual ContinuationStep advance() = 0;
+  // The pending call for a machine state; `load` changes nothing when it returns false.
+  virtual void save(psx::platform::BlobWriter &out) const = 0;
+  virtual bool load(Core &core, psx::platform::BlobReader &in, std::string &error) = 0;
 };
 
 class ResumableContinuation final : public GuestContinuation {
 public:
   void begin(Core &core, std::uint32_t entry, std::string_view owner, std::uint32_t returnPc) override;
   ContinuationStep advance() override;
+  void save(psx::platform::BlobWriter &out) const override;
+  bool load(Core &core, psx::platform::BlobReader &in, std::string &error) override;
 
 private:
   Core *core_ = nullptr;

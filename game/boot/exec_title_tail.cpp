@@ -2,6 +2,7 @@
 
 #include "boot/resident_facts.h"
 #include "core.h"
+#include "runtime/state_codec.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -45,6 +46,21 @@ void ExecTitleTail::advanceAfterField(Core &core) {
   }
   state_ = ExecTitleTailState::Complete;
   lucent::info("vagrant-exec-tail", "vs_main_execTitle returned {}", step.value);
+}
+
+void ExecTitleTail::save(psx::platform::BlobWriter &out) const {
+  state::writeEnum(out, state_);
+  out.boolean(suspendedAtField_);
+  phase_.save(out);
+}
+
+bool ExecTitleTail::load(Core &core, psx::platform::BlobReader &in, std::string &error) {
+  if (!state::readEnum(in, state_, ExecTitleTailState::Complete)) {
+    error = "the vs_main_execTitle tail phase is not one this build knows";
+    return false;
+  }
+  suspendedAtField_ = in.boolean();
+  return in.decoded("exec title tail", error) && phase_.load(core, in, error);
 }
 
 } // namespace vagrant

@@ -32,6 +32,7 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | `createCatalog` | `game/product/catalog.*` | The one-title catalog over `kTitleIdentity`, provisioned under `scratch/bin` |
 | `vagrant::Runtime` | `game/runtime/runtime.*` | The `GameRuntime`: header check and resident publication (`admitExecutable`), `startProgram` into `ResidentPhase`, `StockVSync`/`StockLibcd`/`StockDmaCallbacks` bound at this executable's addresses, `CD_cw`, `deliverPad`, Record, the widescreen policy, the `warp` command, the run-end OT census |
 | `vagrant::Session`, `session(core)` | `game/runtime/session.*` | Per-Core owners: overlay residency, libds field, resident/TITLE/save phases, the exec tail, BATTLE projection |
+| `TitleState` | `game/runtime/title_state.*`, `state_codec.h` | The machine state's `vagrant.host` section (`Runtime::nativeState`): the overlay slots, libds field and resident/TITLE/BATTLE phases with their suspended guest calls; a load stages owner copies, `restored` adopts them, rebuilds the slots through `OverlayImages::adoptRestored` and installs a restored BATTLE generation's owners |
 | `vagrant::FrameDriver` | `game/frame/frame_driver.*` | One guest frame: input, audio per field, the one `presentation.commit` of the last wait's fields, CD IRQ poll, libds field, an armed warp, then the phases resume |
 | `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point>` |
 | `LocationWarp` | `game/frame/location_warp.*` | The save point arrival: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
@@ -101,6 +102,6 @@ Frame loop: cadence owned. Each step commits the fields of the guest's last VSyn
 | Calling or re-entering guest code | `game/execution/dynarec_dispatch.*` only |
 | A new native resident leaf | `game/execution/native_owners.cpp` |
 | A display field, a presentation fence or a debug route | `vagrant::FrameDriver`, and only there |
-| Per-Core state | a member of `vagrant::Session` |
+| Per-Core state | a member of `vagrant::Session`; host state a loaded guest depends on also goes in `TitleState` (a `version()` bump reads the one before through `loadVersion`) |
 | BATTLE world camera, objects, interpolation | the semantic owner planned in `docs/battle-rendering.md` |
 | Executor, presentation, stock library mechanics | psxport |

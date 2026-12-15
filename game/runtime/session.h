@@ -8,6 +8,7 @@
 #include "images/overlay_images.h"
 #include "render/battle_projection.h"
 #include "render/title_splash.h"
+#include "runtime/title_state.h"
 #include "save/title_memcard_init.h"
 #include "save/title_save_check.h"
 #include "title/save_point_start.h"
@@ -38,6 +39,8 @@ public:
   TitleExecPhase titleExec{};
   ExecTitleTail execTitleTail{};
   DrawReplay drawReplay;
+  // Last: it holds references to the owners above.
+  TitleState titleState;
 };
 
 // The session of the Game `core` belongs to; aborts when it has none.

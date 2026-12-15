@@ -9,10 +9,11 @@
 
 namespace vagrant {
 
-Session::Session(Core &core) : overlayImages(core) {
+Session::Session(Core &core) : overlayImages(core), titleState(core, *this) {
 }
 
-Session::Session(Core &core, std::array<OverlaySpec, 3> specs) : overlayImages(core, std::move(specs)) {
+Session::Session(Core &core, std::array<OverlaySpec, 3> specs)
+    : overlayImages(core, std::move(specs)), titleState(core, *this) {
 }
 
 namespace {
