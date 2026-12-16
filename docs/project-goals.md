@@ -68,6 +68,14 @@ Writing the camera matrix past the game's logic, or touching the projection word
 
 Contributing state: S018.
 
+## G007 — Autosave and Continue
+
+The user, 2026-12-16 (Fedora): "Vagrant also lacks auto save". Vagrant Story saves only by hand at save points, so,
+as the workspace's title scope sets for such titles, it also autosaves on its area transitions through its own save
+routine, with an autosave icon, to an autosave slot of its own so a manual save is never overwritten; the newest
+autosave plus three backups are kept as host files by psxport's `CardAutosave`; the title menu leads with a selected
+"Continue" that loads the newest save, and the menu can restore a backup.
+
 ## Constraints
 
 - The gameplay product executes guest instructions only through psxport's dynarec and contains no

@@ -67,17 +67,18 @@ void orbitInputOverride(Core *host) {
   }
 }
 
-// Adds the right stick to free look's own turn, stick up looking up; the original clamps the pitch and aims.
+// Adds the right stick to free look's own turn at the D-pad's speed at full deflection, so it turns as fast as the
+// left stick; stick up looks up. The original clamps the pitch and aims.
 void firstPersonLookOverride(Core *host) {
   Core &core = *host;
   if (rightStickCameraOn()) {
     const StickTurn turn = stickTurn(core);
     writeAngle(core,
                camera::kYaw,
-               (readAngle(core, camera::kYaw) + scaled(turn.x, camera::kLookTopSpeed)) % camera::kFullTurn);
+               (readAngle(core, camera::kYaw) + scaled(turn.x, camera::kLookPadSpeed)) % camera::kFullTurn);
     writeAngle(core,
                camera::kPitch,
-               (readAngle(core, camera::kPitch) - scaled(turn.y, camera::kLookTopSpeed)) % camera::kFullTurn);
+               (readAngle(core, camera::kPitch) - scaled(turn.y, camera::kLookPadSpeed)) % camera::kFullTurn);
   }
   dynarec::callOriginalToReturn(core, camera::kFirstPersonLook, "Vagrant free look");
 }

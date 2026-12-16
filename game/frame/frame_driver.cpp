@@ -70,7 +70,13 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
   // The fields of the last step's guest VSync(n) (vs_main_gametimeUpdate passes BATTLE's tick speed), or of a turn
   // that ran out without one.
   const std::uint32_t fields = game_.timing.takeStepFields();
+  // The sound driver (Sound_MainLoop) runs from root counter 2's event at 240 Hz; each field delivers its share of
+  // the step's counter interrupts before that field's audio.
+  const std::uint32_t ticks = game_.timing.takeRootCounter2Interrupts();
   for (std::uint32_t field = 0; field < fields; ++field) {
+    for (std::uint32_t tick = ticks * field / fields; tick < ticks * (field + 1u) / fields; ++tick) {
+      game_.hle.deliverEvent(EV_CLASS_RCNT2, EV_SPEC_INT);
+    }
     services_.audio(core);
   }
   // The guest drew the last step's pass on the device; this is its one presentation.

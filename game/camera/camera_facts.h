@@ -11,6 +11,8 @@ inline constexpr std::int32_t kOrbitTopSpeed = 40;
 // the dead zone (`vs_battle_mapStickDeadZone`, [64, 192) centred) over 3 a frame, 21 at full travel.
 inline constexpr std::uint32_t kFirstPersonLook = 0x8006EC7Cu;
 inline constexpr std::int32_t kLookTopSpeed = (0xFF - 192) / 3;
+// The same function's D-pad turn: 32 a frame on each axis, the left stick's speed in free look.
+inline constexpr std::int32_t kLookPadSpeed = 32;
 
 // BATTLE `vs_battle_cameraCurrentSpherical`: yaw, pitch (negative is above the target), distance, then the L1/R1
 // turn in flight (0 none).
