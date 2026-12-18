@@ -1,0 +1,42 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Vagrant Story Revamped",
+  "repo": "SomeoneIsWorking/psx-vagrant-story",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Vagrant Story disc (.chd)",
+      "help": "A .chd image of the original PlayStation disc of Vagrant Story.",
+      "formats": [
+        {
+          "type": "file",
+          "extensions": [
+            "chd"
+          ]
+        }
+      ]
+    }
+  ],
+  "start": {
+    "program": [
+      "Vagrant_Story_Revamped.exe",
+      "Vagrant_Story_Revamped.app",
+      "AppRun"
+    ],
+    "env": {
+      "APPDIR": "{install}",
+      "PSXPORT_VAGRANT_DISC": "{input:game}",
+      "PSXPORT_USER_DATA": "{data}"
+    }
+  },
+  "saves": [
+    "{data}/vagrant/card.mcr",
+    "{data}/vagrant/*.sav",
+    "{data}/vagrant_port/settings.ini",
+    "{data}/Vagrant_Story_Revamped/settings.ini"
+  ],
+  "exit_codes": {
+    "0": "ok"
+  }
+}
