@@ -11,6 +11,7 @@
 #include "render/title_splash_facts.h"
 #include "runtime/session.h"
 #include "runtime/state_codec.h"
+#include "save/card_slot_answer.h"
 
 #include <array>
 #include <cstdlib>
@@ -271,6 +272,7 @@ void ResidentPhase::finishTitleReinit(Core &core) {
     lucent::error("vagrant-resident", "TITLE.PRG load refused: {}", admitted.detail);
     std::abort();
   }
+  card_slot::install(core, card_slot::kTitleBase);
   state_ = ResidentPhaseState::TitleProgramLoadFieldWait;
   lucent::info("vagrant-resident", "finite TITLE reinitialisation loaded TITLE.PRG; entry follows one host field");
 }

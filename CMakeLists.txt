@@ -53,6 +53,8 @@ add_library(vagrant_game STATIC
   game/runtime/runtime.cpp
   game/runtime/session.cpp
   game/runtime/title_state.cpp
+  game/save/card_slot_answer.cpp
+  game/save/save_menu_texts.cpp
   game/save/title_memcard_init.cpp
   game/save/title_save_check.cpp
   game/title/save_point_start.cpp

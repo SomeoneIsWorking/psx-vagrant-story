@@ -51,6 +51,8 @@ Title hops only. Each row is where Vagrant Story joins a psxport feature hop (`p
 |---|---|
 | 1 | `game/save/title_save_check.cpp:TitleSaveCheck` — TITLE's `_saveFileExists`, one host field per retail poll |
 | 2 | `game/save/title_memcard_init.cpp:TitleMemcardInit` — `_initMemcard` with finite reads in place of the libds CD queue |
+| 3 | `game/save/card_slot_answer.cpp:card_slot::install` — the save and load menus' slot 1 / slot 2 question answered, in TITLE and MENU7 |
+| 4 | `game/save/save_menu_texts.cpp:save_menu::rewordTexts` — the menus' MCMAN.BIN texts, about saved games instead of memory cards |
 
 ## F-DEBUG
 

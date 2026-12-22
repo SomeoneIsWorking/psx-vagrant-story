@@ -69,6 +69,8 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point; `start prologue` (the index past the last save point): TITLE's New Game exit (`setTitleExitFlags(0)`) |
 | `TitleExecPhase` | `game/title/title_exec_phase.*` | TITLE `vs_title_exec` after the save check, as guest code; reports the option it returned |
 | save phases | `game/save/title_save_check.*`, `title_memcard_init.*` | `_saveFileExists` and `_initMemcard` with finite reads in place of the CD queue |
+| `card_slot::install` | `game/save/card_slot_answer.*` | Overrides `showSaveMenu` and `loadFileMenu` in TITLE and MENU7: confirms the slot question, leaves the menu when the file list is backed out of |
+| `save_menu::rewordTexts` | `game/save/save_menu_texts.*` | The save and load menus' texts (`MENU/MCMAN.BIN` in guest memory), reworded when a menu opens |
 | tools | `tools/` | Launcher, disc resolution and provisioning |
 
 ## The frame turn

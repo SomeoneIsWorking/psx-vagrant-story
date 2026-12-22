@@ -5,6 +5,7 @@
 #include "core.h"
 #include "execution/dynarec_dispatch.h"
 #include "runtime/session.h"
+#include "save/card_slot_answer.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -43,6 +44,9 @@ void readSectors(Core &core, std::uint32_t lba, std::uint32_t size, std::uint32_
   if (!published && !published.detail.empty()) {
     lucent::error("vagrant-cd", "disk load LBA {}: {}", lba, published.detail);
     std::abort();
+  }
+  if (published) {
+    card_slot::install(core, destination);
   }
 }
 

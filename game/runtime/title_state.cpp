@@ -4,6 +4,7 @@
 #include "core.h"
 #include "execution/native_owners.h"
 #include "runtime/session.h"
+#include "save/card_slot_answer.h"
 
 #include <algorithm>
 #include <lucent/log.h>
@@ -52,6 +53,12 @@ void TitleState::restored(Core &core) {
   if (std::find(republished.begin(), republished.end(), OverlayKind::Battle) != republished.end()) {
     installBattleNativeOwners(core);
     lucent::info("vagrant-state", "the loaded state's BATTLE generation took its native owners");
+  }
+  for (const auto &[kind, base] :
+       {std::pair{OverlayKind::Title, card_slot::kTitleBase}, std::pair{OverlayKind::Plugin, card_slot::kMenuBase}}) {
+    if (std::find(republished.begin(), republished.end(), kind) != republished.end()) {
+      card_slot::install(core, base);
+    }
   }
   staged_.reset();
 }

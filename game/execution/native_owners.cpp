@@ -16,6 +16,7 @@
 #include "render/battle_projection.h"
 #include "render/battle_sky.h"
 #include "runtime/session.h"
+#include "save/card_slot_answer.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -82,6 +83,7 @@ namespace {
 void loadTitleProgramOverride(Core *core) {
   const OverlayLoadResult loaded = readAndLoadTitle(*core, session(*core).overlayImages, cd::readDiscSector);
   if (loaded) {
+    card_slot::install(*core, card_slot::kTitleBase);
     lucent::info("vagrant-owners", "TITLE.PRG reloaded as a published image");
     return;
   }
