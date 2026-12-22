@@ -5,7 +5,8 @@ class Core;
 
 namespace vagrant::battle_cards {
 
-// A visible, loaded GIM with a background colour fills the 4:3 screen around its picture; nothing draws beside it.
+// A visible, loaded GIM that fills the 4:3 screen, with its picture or with its background colour around it; nothing of
+// it is drawn beside that, so the margins would show the room's sky.
 // Only meaningful while BATTLE is the published overlay.
 bool opaqueCardShown(const Core &core);
 
