@@ -9,7 +9,7 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 
 - **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Menus and movies stay 4:3.
 - **Smoother motion.** The original runs at 15 to 30 fps; frames in between are drawn from the game's own movement.
-- **Right-stick camera** that turns and tilts, and looks around in first person.
+- **Right-stick or mouse camera** that turns and tilts; the right stick also looks around in first person.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 
@@ -21,8 +21,8 @@ A disc image of the game. No game files come with the download.
 |---|---|---|
 | Vagrant Story | USA | `SLUS_010.40` |
 
-Other regions and revisions are refused. The current release reads `.chd` images only. The next one also reads
-`.bin`/`.cue`.
+Other regions and revisions are refused. Both `.chd` and
+`.bin`/`.cue` images work.
 
 ## Play
 
@@ -32,7 +32,7 @@ Other regions and revisions are refused. The current release reads `.chd` images
    |---|---|
    | Windows 10 or 11, 64-bit | `-windows-x86_64.zip`: unpack it and open the `.exe` |
    | Linux, 64-bit, Steam Deck included | `.AppImage`: make it executable and open it |
-   | macOS 13.3 or later | `-macos-x86_64.zip`: unpack it and open the app; macOS asks you to allow it the first time |
+   | macOS 13.3 or later | `-macos-arm64.zip` for Apple silicon, `-macos-x86_64.zip` for Intel: unpack it and open the app; macOS asks you to allow it the first time |
 
 2. The first screen asks for your disc image. Choose it once; the program remembers it.
 
@@ -56,10 +56,9 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.2.1, the current release:
+In v0.3.0, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
-- **Enemies mostly stand still and rarely attack.** Fixed for the next release.
 - There is no autosave yet; save at the game's own save points.
 - The macOS version has not been tried on a real Mac.
 
