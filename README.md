@@ -61,7 +61,7 @@ In v0.2.1, the current release:
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
 - **Enemies mostly stand still and rarely attack.** Fixed for the next release.
 - There is no autosave yet; save at the game's own save points.
-- The macOS version has not been tried on a real Mac by us.
+- The macOS version has not been tried on a real Mac.
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-vagrant-story/issues).
