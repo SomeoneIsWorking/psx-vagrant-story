@@ -65,6 +65,6 @@ The texts are rewritten in the loaded `MENU/MCMAN.BIN` table each time a menu op
 is the heading over the list, "SAVED GAMES"; slot 2's row stays off the screen.
 
 Seen on the Ally (2026-12-22), from save point 3 with an empty card: Save opens the list without a question, a save is
-written, backing out of the save list and of the load list returns to the Data page, and the title's Continue opens the
-list and loads that save into the game. Not reached: the container's save, the save after the ending, game over's load, and
+written, backing out of the save list and of the load list returns to the Data page, and the Data page's Load and the
+title's Continue both open the list and load that save into the game. Not reached: the container's save, the save after the ending, game over's load, and
 the failure texts.
