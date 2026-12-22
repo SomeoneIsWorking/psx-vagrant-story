@@ -6,6 +6,7 @@
 #include "frame/location_warp.h"
 #include "game.h"
 #include "host_input.h"
+#include "runtime/session.h"
 #include "title/settings.h"
 
 #include <algorithm>
@@ -20,8 +21,16 @@ struct StickTurn {
 };
 
 StickTurn stickTurn(const Core &core) {
+  if (!rightStickCameraOn()) {
+    return {};
+  }
   const psx::input::StickAxes stick = core.game->pad.rightStick();
   return {psx::input::stickDeflection(stick.x), psx::input::stickDeflection(stick.y)};
+}
+
+// The mouse's angle steps this pad frame; taken where the camera reads its input, so a locked camera drops them.
+psx::input::MouseSteps mouseTurn(Core &core) {
+  return session(core).mouseTurn.take(core.game->pad.mouseLook(), camera::kMouseStepsPerCount);
 }
 
 std::int32_t scaled(double deflection, std::int32_t topSpeed) {
@@ -45,21 +54,22 @@ void writeAngle(Core &core, std::uint32_t address, std::int32_t angle) {
 }
 
 // Turns at L1/R1's top speed at full deflection; tilts as free look does, between the room script's pitches. A turn
-// L1/R1 started finishes first, and the angles stay where the stick leaves them.
+// L1/R1 started finishes first, and the angles stay where the stick or the mouse leaves them.
 void orbitInputOverride(Core *host) {
   Core &core = *host;
   dynarec::callOriginalToReturn(core, camera::kOrbitInput, "Vagrant camera orbit input");
-  if (!rightStickCameraOn() || core.mem_r32(camera::kTurnInFlight) != 0u || orbitInputLocked(core)) {
+  const psx::input::MouseSteps mouse = mouseTurn(core);
+  if (core.mem_r32(camera::kTurnInFlight) != 0u || orbitInputLocked(core)) {
     return;
   }
   const StickTurn turn = stickTurn(core);
-  const std::int32_t yawStep = scaled(turn.x, camera::kOrbitTopSpeed);
+  const std::int32_t yawStep = scaled(turn.x, camera::kOrbitTopSpeed) + mouse.x;
   if (yawStep != 0) {
     writeAngle(core, camera::kYaw, (readAngle(core, camera::kYaw) + yawStep) & camera::kAngleMask);
   }
-  const std::int32_t pitchStep = scaled(turn.y, camera::kLookTopSpeed);
+  const std::int32_t pitchStep = scaled(turn.y, camera::kLookTopSpeed) + mouse.y;
   if (pitchStep != 0) {
-    // Stick up lowers the camera toward the horizon, which looks up.
+    // Stick or mouse up lowers the camera toward the horizon, which looks up.
     const std::int32_t pitch = readAngle(core, camera::kPitch);
     const std::int32_t highest = std::min(camera::kRoomPitchHighest, pitch);
     const std::int32_t lowest = std::max(camera::kRoomPitchLowest, pitch);
@@ -67,18 +77,17 @@ void orbitInputOverride(Core *host) {
   }
 }
 
-// Adds the right stick to free look's own turn at the D-pad's speed at full deflection, so it turns as fast as the
-// left stick; stick up looks up. The original clamps the pitch and aims.
+// Adds the right stick and the mouse to free look's own turn at the D-pad's speed at full deflection, so it turns as
+// fast as the left stick; stick up looks up. The original clamps the pitch and aims.
 void firstPersonLookOverride(Core *host) {
   Core &core = *host;
-  if (rightStickCameraOn()) {
-    const StickTurn turn = stickTurn(core);
-    writeAngle(core,
-               camera::kYaw,
-               (readAngle(core, camera::kYaw) + scaled(turn.x, camera::kLookPadSpeed)) % camera::kFullTurn);
-    writeAngle(core,
-               camera::kPitch,
-               (readAngle(core, camera::kPitch) - scaled(turn.y, camera::kLookPadSpeed)) % camera::kFullTurn);
+  const StickTurn turn = stickTurn(core);
+  const psx::input::MouseSteps mouse = mouseTurn(core);
+  const std::int32_t yawStep = scaled(turn.x, camera::kLookPadSpeed) + mouse.x;
+  const std::int32_t pitchStep = scaled(turn.y, camera::kLookPadSpeed) + mouse.y;
+  if (yawStep != 0 || pitchStep != 0) {
+    writeAngle(core, camera::kYaw, (readAngle(core, camera::kYaw) + yawStep) % camera::kFullTurn);
+    writeAngle(core, camera::kPitch, (readAngle(core, camera::kPitch) - pitchStep) % camera::kFullTurn);
   }
   dynarec::callOriginalToReturn(core, camera::kFirstPersonLook, "Vagrant free look");
 }

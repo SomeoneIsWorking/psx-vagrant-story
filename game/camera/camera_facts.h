@@ -22,6 +22,8 @@ inline constexpr std::uint32_t kPitch = kSpherical + 4u;
 inline constexpr std::uint32_t kTurnInFlight = kSpherical + 0x10u;
 inline constexpr std::int32_t kAngleMask = 0xFFF;
 inline constexpr std::int32_t kFullTurn = 0x1000;
+// The port's mouse speed at 100% sensitivity: a full turn is 4096 counts, about 13 cm of an 800 dpi mouse.
+inline constexpr double kMouseStepsPerCount = 1.0;
 
 // BATTLE `cameraRoomPitch` (func_8007CE74): the pitches a room script gives the follow camera, highest and lowest.
 inline constexpr std::int32_t kRoomPitchHighest = -0x300;

@@ -6,6 +6,7 @@
 #include "frame/draw_replay.h"
 #include "game_runtime.h"
 #include "images/overlay_images.h"
+#include "mouse_look.h"
 #include "render/battle_projection.h"
 #include "render/title_splash.h"
 #include "runtime/title_state.h"
@@ -39,6 +40,7 @@ public:
   TitleExecPhase titleExec{};
   ExecTitleTail execTitleTail{};
   DrawReplay drawReplay;
+  psx::input::MouseTurn mouseTurn{}; // stick_camera's
   // Last: it holds references to the owners above.
   TitleState titleState;
 };

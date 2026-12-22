@@ -130,6 +130,10 @@ bool Runtime::hostOwnsRightStick() const {
   return rightStickCameraOn();
 }
 
+bool Runtime::mouseLook() const {
+  return true;
+}
+
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {
   return vagrant::titleIntSettings();
 }

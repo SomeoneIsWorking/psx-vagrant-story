@@ -55,7 +55,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `OverlayImages` | `game/images/overlay_images.*` | TITLE/BATTLE/INITBTL and the effect plugins (`plugin_catalog.inc`, read at 0x800F9800) residency: authenticate, publish, retire the replaced generation |
 | transfers | `game/images/title_transfer.*`, `battle_transfer.*` | TITLE.PRG and BATTLE.PRG+INITBTL.PRG reads published as images |
 | `PadBuffers` | `game/input/pad_buffers.*` | `StockPadBuffers` at the PadInitDirect buffers, button bytes in this driver's order |
-| stick camera | `game/camera/stick_camera.*`, `camera_facts.h` | The right stick on BATTLE's own camera angles: after `cameraOrbitInput` `0x8006E158` (yaw, room pitch range) and before `firstPersonLook` `0x8006EC7C` |
+| stick camera | `game/camera/stick_camera.*`, `camera_facts.h` | The right stick and the mouse (`Pad::mouseLook`) on BATTLE's own camera angles: after `cameraOrbitInput` `0x8006E158` (yaw, room pitch range) and before `firstPersonLook` `0x8006EC7C` |
 | title settings | `game/title/settings.*` | The settings-menu rows (`Right-stick camera`) through the config owner; `Runtime::analogPad`/`hostOwnsRightStick` follow it |
 | `TitleSplashPhase` | `game/render/title_splash.*` | The publisher/developer splash, one host field per retail VSync |
 | `BattleProjectionOwner` | `game/render/battle_projection.*` | Observes the four resident SDK leaves that publish the 4:3 viewport |

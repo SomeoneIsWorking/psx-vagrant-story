@@ -1,4 +1,5 @@
-// The right stick turns and tilts BATTLE's follow camera and free look through the game's own camera angles.
+// The right stick and the mouse turn and tilt BATTLE's follow camera and free look through the game's own camera
+// angles.
 #pragma once
 
 class Core;

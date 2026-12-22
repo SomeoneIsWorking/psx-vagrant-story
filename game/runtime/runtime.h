@@ -41,6 +41,7 @@ public:
   // and in free look it looks. The right stick turns the camera instead of entering free look as retail's R3.
   bool analogPad() const override;
   bool hostOwnsRightStick() const override;
+  bool mouseLook() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
 
   // The canvas holds the margins and BATTLE's culls widen what is drawn; the projection word is gameplay state.
