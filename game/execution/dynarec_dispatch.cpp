@@ -2,6 +2,8 @@
 
 #include "blob_codec.h"
 #include "core.h"
+#include "frame/vsync_facts.h"
+#include "game.h"
 #include "guest_call.h"
 #include "native_dispatch.h"
 #include "resumable_guest_call.h"
@@ -9,6 +11,7 @@
 #include <lucent/log.h>
 
 #include <cstdlib>
+#include <utility>
 
 namespace vagrant::dynarec {
 
@@ -107,17 +110,17 @@ void ResumableContinuation::begin(Core &core, std::uint32_t entry, std::string_v
 }
 
 ContinuationStep ResumableContinuation::advance() {
+  if (std::exchange(atVSync_, false)) {
+    core_->mem_w32(sync::kVSyncReturnLine, core_->game->timing.hSyncCounter());
+  }
   // A phase turn ends on the field edge, after the field's CD and libds work.
   const psx::cpu::CallStep step = call_.advance(std::nullopt, psx::cpu::ExecutionBudget::untilFieldEdge(*core_));
   switch (step.outcome) {
   case psx::cpu::CallOutcome::Returned:
     return {ContinuationStep::Kind::Returned, step.value, step.guestPc, {}};
   case psx::cpu::CallOutcome::Suspended:
-    return {ContinuationStep::Kind::Suspended,
-            0u,
-            step.guestPc,
-            {},
-            step.reason == psx::cpu::ExecutionExitReason::FrameBoundary};
+    atVSync_ = step.reason == psx::cpu::ExecutionExitReason::FrameBoundary;
+    return {ContinuationStep::Kind::Suspended, 0u, step.guestPc, {}, atVSync_};
   case psx::cpu::CallOutcome::Refused:
     break;
   }

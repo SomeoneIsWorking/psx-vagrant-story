@@ -92,6 +92,7 @@ public:
 private:
   Core *core_ = nullptr;
   psx::cpu::ResumableGuestCall call_;
+  bool atVSync_ = false; // the last advance stopped at the guest's VSync, which returns when the next one resumes
 };
 
 } // namespace vagrant::dynarec
