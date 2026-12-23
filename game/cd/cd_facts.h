@@ -11,6 +11,11 @@ inline constexpr std::uint32_t kDsControl = 0x80025B7Cu;
 inline constexpr std::uint32_t kDsControlB = 0x80025BE4u;
 inline constexpr std::uint32_t kCdCommand = 0x80021470u;
 inline constexpr std::uint32_t kCdSync = 0x80020F28u;
+// What CD_cw and the CD interrupt write down, read back by CdLastPos, CdMode, CdLastCom and CdStatus.
+inline constexpr std::uint32_t kLastPosition = 0x80032214u;
+inline constexpr std::uint32_t kLastMode = 0x80032218u;
+inline constexpr std::uint32_t kLastCommand = 0x80032219u;
+inline constexpr std::uint32_t kDriveStatus = 0x80032208u;
 
 // _diskReset leaf and state addresses.
 inline constexpr std::uint32_t kDsFlush = 0x800243A0u;

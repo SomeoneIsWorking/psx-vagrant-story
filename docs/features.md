@@ -32,7 +32,7 @@ Title hops only. Each row is where Vagrant Story joins a psxport feature hop (`p
 
 | hop | joins | owner |
 |---|---|---|
-| 1 | psxport F-CD.1 | `game/cd/cd_command.cpp:handleCdCommand` — stock `CD_cw`, then the libds sync completion it owes |
+| 1 | psxport F-CD.1 | `game/cd/cd_command.cpp:handleCdCommand` — stock `CD_cw`, then the libds sync completion it owes; the last command, position, mode and drive status go where libcd keeps them (`kLibcdWorkArea`, psxport issue 0272) |
 | 2 | psxport F-CD.1 | `game/cd/ds_control.cpp:handleDsControl` — the blocking `DsControlB` body |
 | 3 | psxport F-CD.1 | `game/cd/disk_loads.cpp:processCdQueue`, `loadFile` — the CD queue and the synchronous disk load finished in one call |
 | 4 | psxport F-CD.3 | `game/images/overlay_images.cpp:OverlayImages` — TITLE/BATTLE/INITBTL published as image generations |

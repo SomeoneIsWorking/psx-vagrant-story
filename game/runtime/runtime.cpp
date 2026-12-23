@@ -39,12 +39,17 @@ std::string headerMismatch(const psx::cpu::PsxExeImage &image) {
 
 // CdSync is the stock body; CD_cw is the title's wrapper below, so the stock command entry stays unbound.
 constexpr psx::cd::StockLibcd::Entries kLibcdEntries{.sync = cd::kCdSync};
+// Passed because psxport reads it only out of a stock command entry.
+constexpr psx::cd::StockCommandWorkArea kLibcdWorkArea{.lastPositionAddress = cd::kLastPosition,
+                                                       .lastModeAddress = cd::kLastMode,
+                                                       .lastCommandAddress = cd::kLastCommand,
+                                                       .statusAddress = cd::kDriveStatus};
 
 } // namespace
 
 Runtime::Runtime()
-    : vsync_({.entry = sync::kVSync, .queryCounter = sync::kVSyncQueryCounter}), libcd_(kLibcdEntries, {}, 0u),
-      dmaCallbacks_(resident::kDmaCallbackTable) {
+    : vsync_({.entry = sync::kVSync, .queryCounter = sync::kVSyncQueryCounter}),
+      libcd_(kLibcdEntries, kLibcdWorkArea, 0u), dmaCallbacks_(resident::kDmaCallbackTable) {
 }
 
 const Runtime &Runtime::from(const Core &core) {
