@@ -14,18 +14,8 @@
 namespace vagrant::stick_camera {
 namespace {
 
-// The right stick, -1..1 an axis past its dead zone; +x right, +y down.
-struct StickTurn {
-  double x = 0.0;
-  double y = 0.0;
-};
-
-StickTurn stickTurn(const Core &core) {
-  if (!rightStickCameraOn()) {
-    return {};
-  }
-  const psx::input::StickAxes stick = core.game->pad.rightStick();
-  return {psx::input::stickDeflection(stick.x), psx::input::stickDeflection(stick.y)};
+psx::input::CameraLook stickLook(const Core &core) {
+  return rightStickCameraOn() ? core.game->pad.cameraStick() : psx::input::CameraLook{};
 }
 
 // The mouse's angle steps this pad frame; taken where the camera reads its input, so a locked camera drops them.
@@ -62,14 +52,14 @@ void orbitInputOverride(Core *host) {
   if (core.mem_r32(camera::kTurnInFlight) != 0u || orbitInputLocked(core)) {
     return;
   }
-  const StickTurn turn = stickTurn(core);
-  const std::int32_t yawStep = scaled(turn.x, camera::kOrbitTopSpeed) + mouse.x;
+  const psx::input::CameraLook look = stickLook(core);
+  const std::int32_t yawStep = scaled(look.x, camera::kOrbitTopSpeed) + mouse.x;
   if (yawStep != 0) {
     writeAngle(core, camera::kYaw, (readAngle(core, camera::kYaw) + yawStep) & camera::kAngleMask);
   }
-  const std::int32_t pitchStep = scaled(turn.y, camera::kLookTopSpeed) + mouse.y;
+  const std::int32_t pitchStep = mouse.y - scaled(look.y, camera::kLookTopSpeed);
   if (pitchStep != 0) {
-    // Stick or mouse up lowers the camera toward the horizon, which looks up.
+    // Looking up lowers the camera toward the horizon, which looks up.
     const std::int32_t pitch = readAngle(core, camera::kPitch);
     const std::int32_t highest = std::min(camera::kRoomPitchHighest, pitch);
     const std::int32_t lowest = std::max(camera::kRoomPitchLowest, pitch);
@@ -78,13 +68,13 @@ void orbitInputOverride(Core *host) {
 }
 
 // Adds the right stick and the mouse to free look's own turn at the D-pad's speed at full deflection, so it turns as
-// fast as the left stick; stick up looks up. The original clamps the pitch and aims.
+// fast as the left stick. The original clamps the pitch and aims.
 void firstPersonLookOverride(Core *host) {
   Core &core = *host;
-  const StickTurn turn = stickTurn(core);
+  const psx::input::CameraLook look = stickLook(core);
   const psx::input::MouseSteps mouse = mouseTurn(core);
-  const std::int32_t yawStep = scaled(turn.x, camera::kLookPadSpeed) + mouse.x;
-  const std::int32_t pitchStep = scaled(turn.y, camera::kLookPadSpeed) + mouse.y;
+  const std::int32_t yawStep = scaled(look.x, camera::kLookPadSpeed) + mouse.x;
+  const std::int32_t pitchStep = mouse.y - scaled(look.y, camera::kLookPadSpeed);
   if (yawStep != 0 || pitchStep != 0) {
     writeAngle(core, camera::kYaw, (readAngle(core, camera::kYaw) + yawStep) % camera::kFullTurn);
     writeAngle(core, camera::kPitch, (readAngle(core, camera::kPitch) - pitchStep) % camera::kFullTurn);

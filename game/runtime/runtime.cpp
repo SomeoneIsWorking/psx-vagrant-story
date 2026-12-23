@@ -130,6 +130,10 @@ bool Runtime::hostOwnsRightStick() const {
   return rightStickCameraOn();
 }
 
+psx::input::CameraStickAxes Runtime::cameraStickAxes() const {
+  return psx::input::CameraStickAxes::TurnAndTilt;
+}
+
 bool Runtime::mouseLook() const {
   return true;
 }
