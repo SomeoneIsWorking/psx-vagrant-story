@@ -17,12 +17,13 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 
 A disc image of the game. No game files come with the download.
 
-| Game | Version | Disc |
-|---|---|---|
-| Vagrant Story | USA | `SLUS_010.40` |
+| Game | Version | Disc | CRC32 |
+|---|---|---|---|
+| Vagrant Story | USA | `SLUS_010.40` | `EB695A2E` |
 
 Other regions and revisions are refused. Both `.chd` and
-`.bin`/`.cue` images work.
+`.bin`/`.cue` images work. The CRC32 is that of the disc's raw data track, the `.bin` file; a `.chd` file has a
+different one.
 
 ## Play
 
@@ -56,7 +57,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.0, the current release:
+In v0.3.1, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
 - There is no autosave yet; save at the game's own save points.
