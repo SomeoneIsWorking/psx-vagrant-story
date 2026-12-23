@@ -13,6 +13,7 @@
 #include "images/title_transfer.h"
 #include "render/battle_cull.h"
 #include "render/battle_effects.h"
+#include "render/battle_hud.h"
 #include "render/battle_projection.h"
 #include "render/battle_sky.h"
 #include "runtime/session.h"
@@ -125,6 +126,10 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!battle_effects::installBattleEffects(core)) {
     lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
+    std::abort();
+  }
+  if (!battle_hud::installBattleHud(core)) {
+    lucent::error("vagrant-owners", "BATTLE HUD side elements were not installed");
     std::abort();
   }
   if (!stick_camera::installStickCamera(core)) {

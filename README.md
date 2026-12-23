@@ -7,7 +7,8 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 
 ## What the port adds
 
-- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched. Menus and movies stay 4:3.
+- **Widescreen.** The view is wider and shows more of the level. Nothing is stretched, and the gauges and the map
+  stand at the sides. Menus and movies stay 4:3.
 - **Smoother motion.** The original runs at 15 to 30 fps; frames in between are drawn from the game's own movement.
 - **Right-stick or mouse camera** that turns and tilts; the right stick also looks around in first person. Both can be inverted.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.

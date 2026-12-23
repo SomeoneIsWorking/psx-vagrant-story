@@ -63,6 +63,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3 |
 | battle menu | `game/render/battle_menu.*` | `vs_battle_menuState.currentMenu` `0x800F51C0`: a MENU?.PRG screen (menu 1..0x1E) is up, so `AspectPolicy` holds 4:3; the command list (menu 0) stays widened |
 | guest RAM reads | `game/render/guest_ram.h` | `readGuest<N>` for the render owners |
+| battle HUD | `game/render/battle_hud.*` | The HUD elements at the sides of the 320-column picture (`0x800CA2DC` gauges and figure, `0x8008AC78` minimap, the part names, chain words and target arrow) at the drawn picture's edges |
 | battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` and tiled backdrop `0x8009147C` (native, rejects widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
 | battle effects | `game/render/battle_effects.*` | the scanline pass `0x800BB874` (packets re-spanned) and the room particle passes natively, their seen test on the widened columns: rain `0x8008F440`, snow `0x8008FDC4`, embers `0x8008FAC8`, screen-space dust `0x80090434` (and its 320-column repeats in the margins) |
 | battle packets | `game/render/battle_packets.*` | BATTLE's packet scratch for the native passes: cursor, OT, view matrix, AddPrim, insertTPage, RotTransPers and its SWC2 with the vertex place, RotTrans, rsin/rcos |
