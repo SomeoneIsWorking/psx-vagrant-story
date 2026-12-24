@@ -14,7 +14,7 @@ layouts are `game/input/controls.*`, handed over by `Runtime::keyLayout` and `Ru
 ## Checked, 2026-12-24
 
 Hidden runs with injected input: walking, the camera with Q, E, the mouse and the wheel, the command list with Tab, Enter, Backspace and the right
-button, the quick menu with Left Ctrl, drawing the weapon, the sphere, putting the weapon away, first person, and on touch the stick, Menu, back and
+button, the quick menu with Left Ctrl, drawing the weapon, the sphere, putting the weapon away, jumping, first person, and on touch the stick, Menu, back and
 the look drag. Not tried: an ability in a fight, a scene skipped with V, a real mouse, a phone.
 
 While the touch controls show, HP, MP and RISK stay in the corner, the body figure keeps its 4:3 place and the small map stands beside it

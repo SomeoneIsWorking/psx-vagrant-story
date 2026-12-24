@@ -13,6 +13,8 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 - **Right-stick or mouse camera** that turns and tilts; the right stick also looks around in first person. Both can be inverted.
 - **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
 - **No waiting for the disc.** The game's own loading waits are cut short.
+- **One Options menu in the game's look**, with the picture, sound, controls and the game's own settings in it.
+- **Quick save and quick load** with F5 and F9, apart from the game's own saves.
 
 ## What you need
 
@@ -72,10 +74,12 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.3.3, the current release:
+In v0.4.0, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
 - There is no autosave yet; save at the game's own save points, or with quick save (F5).
+- Quick saves have not been tried in a fight or in a scene.
+- The touch controls have been tried only on a PC, not on a real touch screen.
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an

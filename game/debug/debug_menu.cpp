@@ -37,7 +37,7 @@ DebugMenu::DebugMenu() {
   });
   verb({
       .name = "start",
-      .summary = "Start a new game at a save point or the prologue, armed before the title menu opens",
+      .summary = "New game at a save point",
       .params = {psx::game::DebugParam::named("save point",
                                               {.count =
                                                    [](Core &) {
