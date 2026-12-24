@@ -9,11 +9,13 @@
 #include "frame/frame_driver.h"
 #include "frame/vsync_facts.h"
 #include "game.h"
+#include "input/controls.h"
 #include "platform_hle.h"
 #include "render/battle_cards.h"
 #include "render/battle_menu.h"
 #include "runtime/session.h"
 #include "title/settings.h"
+#include "vagrant_menu_skin.h"
 
 #include <lucent/log.h>
 
@@ -141,6 +143,18 @@ psx::input::CameraStickAxes Runtime::cameraStickAxes() const {
 
 bool Runtime::mouseLook() const {
   return true;
+}
+
+psx::input::KeyLayout Runtime::keyLayout() const {
+  return controls::keyLayout();
+}
+
+const psx::ui::MenuSkin *Runtime::menuSkin() const {
+  return &vagrant_menu::skin;
+}
+
+psx::input::TouchLayout Runtime::touchLayout() const {
+  return controls::touchLayout();
 }
 
 std::span<const psx::game::TitleIntSetting> Runtime::titleIntSettings() const {

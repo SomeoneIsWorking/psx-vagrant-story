@@ -18,6 +18,7 @@
 #include "render/battle_sky.h"
 #include "runtime/session.h"
 #include "save/card_slot_answer.h"
+#include "ui/options_menu.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -84,7 +85,7 @@ namespace {
 void loadTitleProgramOverride(Core *core) {
   const OverlayLoadResult loaded = readAndLoadTitle(*core, session(*core).overlayImages, cd::readDiscSector);
   if (loaded) {
-    card_slot::install(*core, card_slot::kTitleBase);
+    installTitleNativeOwners(*core);
     lucent::info("vagrant-owners", "TITLE.PRG reloaded as a published image");
     return;
   }
@@ -115,6 +116,14 @@ void loadBattleProgramsOverride(Core *core) {
 
 } // namespace
 
+void installTitleNativeOwners(Core &core) {
+  card_slot::install(core, card_slot::kTitleBase);
+  if (!options_menu::installTitle(core)) {
+    lucent::error("vagrant-owners", "TITLE Options entries were not installed");
+    std::abort();
+  }
+}
+
 void installBattleNativeOwners(Core &core) {
   if (!battle_cull::installBattleCull(core)) {
     lucent::error("vagrant-owners", "BATTLE room quad reject was not installed");
@@ -138,6 +147,10 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!DrawReplay::install(core)) {
     lucent::error("vagrant-owners", "BATTLE draw tail replay was not installed");
+    std::abort();
+  }
+  if (!options_menu::installBattle(core)) {
+    lucent::error("vagrant-owners", "BATTLE Options entry was not installed");
     std::abort();
   }
 }

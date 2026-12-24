@@ -5,6 +5,8 @@
 #include "game.h"
 #include "logic_frame.h"
 #include "runtime/session.h"
+#include "title/game_options.h"
+#include "ui/options_menu.h"
 
 #include <cstdlib>
 #include <lucent/log.h>
@@ -50,8 +52,7 @@ FrameDriver::FrameDriver(Game &game, Services services) : game_(game), services_
 }
 
 void FrameDriver::requireServices(const Services &services) {
-  if (services.audio && services.present && services.libDs && services.resumeResident &&
-      services.call4) {
+  if (services.audio && services.present && services.libDs && services.resumeResident && services.call4) {
     return;
   }
   lucent::error("vagrant-frame", "the frame driver requires every field service");
@@ -97,6 +98,9 @@ void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
         owners.overlayImages.resident(OverlayKind::Battle).has_value() && owners.execTitleTail.suspendedAtField();
     (void)warp_.apply(core, battleAtField);
   }
+
+  followGameOptions(core);
+  options_menu::frameStart(core);
 
   // Resume the resident/TITLE/BATTLE phases after the field; their GPU work commits on the next field.
   services_.resumeResident(core);

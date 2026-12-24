@@ -43,6 +43,12 @@ public:
   bool hostOwnsRightStick() const override;
   psx::input::CameraStickAxes cameraStickAxes() const override;
   bool mouseLook() const override;
+  psx::input::KeyLayout keyLayout() const override;
+  bool quickSaves() const override {
+    return true;
+  }
+  const psx::ui::MenuSkin *menuSkin() const override;
+  psx::input::TouchLayout touchLayout() const override;
   std::span<const psx::game::TitleIntSetting> titleIntSettings() const override;
 
   // The canvas holds the margins and BATTLE's culls widen what is drawn; the projection word is gameplay state.

@@ -2,10 +2,12 @@
 
 #include "core.h"
 #include "execution/dynarec_dispatch.h"
+#include "game.h"
 #include "gp0_command.h"
 #include "guest_widescreen_projection.h"
 #include "hud_anchor_packets.h"
 #include "render/battle_packets.h"
+#include "touch_pad.h"
 
 #include <algorithm>
 #include <cstdint>
@@ -43,21 +45,45 @@ constexpr std::uint32_t kPartName = 0x800C1DC4u;
 constexpr std::uint32_t kPartNameX = 4u;
 constexpr int kCentre = 160;
 
-psx::present::HorizontalMargins drawnMargins(Core &core) {
-  return psx::present::frameWindows(core).drawn;
+// The map from its corner to beside the body figure, clear of the thumb's buttons.
+constexpr int kMapBesideFigure = -164;
+
+// The map stands at the picture's right; under the touch buttons there, it changes to the left.
+int mapShift(Core &core) {
+  if (core.game->hostInput.touchPad().visible()) {
+    return kMapBesideFigure;
+  }
+  return psx::present::hudMargins(core).right;
 }
 
 std::uint32_t frontOfTable(Core &core) {
   return core.mem_r32(battle_packets::kOrderingTable);
 }
 
+// What starts above this row is clear of the touch stick.
+constexpr int kStickTop = 80;
+
+int leftMargin(Core &core, int y) {
+  return psx::present::hudMargins(core, y < kStickTop ? psx::present::HudRow::Top : psx::present::HudRow::Other).left;
+}
+
+// The row of the first vertex the packet draws, past the draw state before it.
+int rowOf(Core &core, std::uint32_t packet) {
+  std::uint32_t at = packet + 4u;
+  const std::uint32_t end = at + core.mem_r8(packet + 3u) * 4u;
+  while (at + 4u < end && core.mem_r8(at + 3u) >= 0xE0u) {
+    at += 4u;
+  }
+  return core.mem_r16s(at + 6u);
+}
+
 void gaugesOverride(Core *host) {
   Core &core = *host;
-  const psx::present::HorizontalMargins edges = drawnMargins(core);
+  const psx::present::HorizontalMargins edges = psx::present::hudMargins(core);
   const std::uint32_t front = frontOfTable(core);
   const psx::present::HudSlots slots(core, front - kGaugeSlots * 4u, kGaugeSlots);
   dynarec::callOriginalToReturn(core, kGauges, "Vagrant BATTLE gauges");
-  if (edges.total() == 0) {
+  if (psx::present::frameWindows(core).drawn.total() == 0) {
     return;
   }
   for (const std::uint32_t packet : slots.linkedSince(core)) {
@@ -67,15 +93,15 @@ void gaugesOverride(Core *host) {
       continue;
     }
     if (columns.covered.right <= kIconsLeft) {
-      core.hostPackets.moveX(core, front + kWalkRoot, packet, -edges.left);
+      core.hostPackets.moveX(core, front + kWalkRoot, packet, -leftMargin(core, rowOf(core, packet)));
     } else if (columns.covered.left >= kIconsRight) {
       core.hostPackets.moveX(core, front + kWalkRoot, packet, edges.right);
     }
   }
 }
 
-void moveToRight(Core &core, std::uint32_t front, std::uint32_t packet) {
-  core.hostPackets.moveX(core, front + kWalkRoot, packet, drawnMargins(core).right);
+void moveMap(Core &core, std::uint32_t front, std::uint32_t packet) {
+  core.hostPackets.moveX(core, front + kWalkRoot, packet, mapShift(core));
 }
 
 bool setsDrawArea(Core &core, std::uint32_t packet) {
@@ -83,16 +109,35 @@ bool setsDrawArea(Core &core, std::uint32_t packet) {
          psx::gpu::Gp0Command(core.mem_r32(packet + 4u)).opcode() == psx::gpu::Gp0Opcode::SetDrawAreaTopLeft;
 }
 
+// A move takes a draw area to the picture's edge, not to a place within it: under the touch controls the packet is
+// drawn with both corners moved.
+void moveMapArea(Core &core, std::uint32_t front, std::uint32_t packet) {
+  if (!core.game->hostInput.touchPad().visible()) {
+    moveMap(core, front, packet);
+    return;
+  }
+  std::vector<std::uint32_t> words(core.mem_r8(packet + 3u));
+  for (std::uint32_t at = packet + 4u; std::uint32_t &word : words) {
+    word = core.mem_r32(at);
+    at += 4u;
+    const psx::gpu::Gp0Opcode opcode = psx::gpu::Gp0Command(word).opcode();
+    if (opcode == psx::gpu::Gp0Opcode::SetDrawAreaTopLeft || opcode == psx::gpu::Gp0Opcode::SetDrawAreaBottomRight) {
+      word += static_cast<std::uint32_t>(kMapBesideFigure); // x is the lowest field, and the map's is past 164
+    }
+  }
+  core.hostPackets.replace(core, front + kWalkRoot, packet, words);
+}
+
 void mapLinesOverride(Core *host) {
   Core &core = *host;
   const std::uint32_t front = frontOfTable(core);
   const psx::present::HudSlots slots(core, front + kMapFirstSlot * 4u, kMapSlots);
   dynarec::callOriginalToReturn(core, kMapLines, "Vagrant BATTLE minimap lines");
-  if (drawnMargins(core).total() == 0) {
+  if (mapShift(core) == 0) {
     return;
   }
   for (const std::uint32_t packet : slots.linkedSince(core)) {
-    moveToRight(core, front, packet);
+    moveMap(core, front, packet);
   }
 }
 
@@ -103,7 +148,7 @@ void roomAndMapOverride(Core *host) {
   const std::uint32_t front = frontOfTable(core);
   const psx::present::HudSlots slots(core, front + kMapAreaSlot * 4u, 1);
   dynarec::callOriginalToReturn(core, kRoomAndMap, "Vagrant BATTLE room and minimap");
-  if (drawnMargins(core).total() == 0) {
+  if (mapShift(core) == 0) {
     return;
   }
   const std::vector<std::uint32_t> packets = slots.linkedSince(core);
@@ -114,15 +159,16 @@ void roomAndMapOverride(Core *host) {
   if (mapArea == packets.end() || std::none_of(mapArea + 1, packets.end(), area)) {
     return;
   }
-  for (auto packet = packets.begin(); packet <= mapArea; ++packet) {
-    moveToRight(core, front, *packet);
+  for (auto packet = packets.begin(); packet < mapArea; ++packet) {
+    moveMap(core, front, *packet);
   }
+  moveMapArea(core, front, *mapArea);
 }
 
-// A drawer of an element at the picture's left, its column in a0.
+// A drawer of an element at the picture's left, its place in a0 and a1.
 template <std::uint32_t Address> void leftElementOverride(Core *host) {
   Core &core = *host;
-  core.r[psx::cpu::kA0] -= static_cast<std::uint32_t>(drawnMargins(core).left);
+  core.r[psx::cpu::kA0] -= static_cast<std::uint32_t>(leftMargin(core, static_cast<int>(core.r[psx::cpu::kA1])));
   dynarec::callOriginalToReturn(core, Address, "Vagrant BATTLE left element");
 }
 
@@ -137,7 +183,7 @@ void drawMoved(Core &core, std::uint32_t address, int dx, std::uint32_t drawer) 
 void targetArrowOverride(Core *host) {
   Core &core = *host;
   const std::uint32_t direction = core.r[psx::cpu::kA1];
-  const psx::present::HorizontalMargins edges = drawnMargins(core);
+  const psx::present::HorizontalMargins edges = psx::present::hudMargins(core);
   const int dx = (direction & kArrowLeft) != 0u ? -edges.left : (direction & kArrowRight) != 0u ? edges.right : 0;
   drawMoved(core, core.r[psx::cpu::kA0], dx, kTargetArrow);
 }
@@ -145,7 +191,7 @@ void targetArrowOverride(Core *host) {
 void partNameOverride(Core *host) {
   Core &core = *host;
   const std::uint32_t place = core.r[psx::cpu::kA0] + kPartNameX;
-  const psx::present::HorizontalMargins edges = drawnMargins(core);
+  const psx::present::HorizontalMargins edges = psx::present::hudMargins(core);
   drawMoved(core, place, core.mem_r16s(place) < kCentre ? -edges.left : edges.right, kPartName);
 }
 

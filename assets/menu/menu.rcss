@@ -1,0 +1,227 @@
+/* After the game's pause menu: dark blue bars that brighten to the right, a green bar for the page that is open, wide white
+   capitals for the headings, and an orange arrow at the chosen row. Lengths follow the window's height. */
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	width: 100%;
+	height: 100%;
+	font-family: "M PLUS 1 Code";
+	font-size: 3vh;
+	color: #E4ECFF;
+	background-color: rgba(0, 0, 4, 82%);
+	font-effect: shadow(2px 2px #000010);
+}
+
+@spritesheet cursor {
+	src: cursor.png;
+	cursor: 0px 0px 96px 96px;
+}
+
+@spritesheet arrow-left {
+	src: arrow_left.png;
+	arrow-left: 0px 0px 64px 64px;
+}
+
+@spritesheet arrow-right {
+	src: arrow_right.png;
+	arrow-right: 0px 0px 64px 64px;
+}
+
+panel {
+	display: flex;
+	flex-flow: column;
+	position: absolute;
+	top: 4vh;
+	bottom: 17vh;
+	left: 50%;
+	width: 120vh;
+	margin-left: -60vh;
+}
+
+footer {
+	display: block;
+	position: absolute;
+	bottom: 2.4vh;
+	left: 50%;
+	width: 120vh;
+	height: 13.4vh;
+	margin-left: -60vh;
+	padding: 0 2vh 0 6vh;
+}
+
+h1 {
+	flex: 0 0 auto;
+	font-family: "Michroma";
+	font-size: 3.4vh;
+	line-height: 5.6vh;
+	text-align: right;
+	padding-right: 2vh;
+	color: #F4F4F0;
+	font-effect: outline(2px #000008);
+}
+
+#page_title {
+	flex: 0 0 auto;
+	font-size: 3.6vh;
+	line-height: 5.4vh;
+	padding: 0 2.4vh;
+	margin-bottom: 1.2vh;
+	text-transform: uppercase;
+	color: #F2FFF8;
+	decorator: horizontal-gradient(#0E7A66F0 #0A4A40E0);
+}
+
+#update_notice {
+	flex: 0 0 auto;
+	font-size: 2.4vh;
+	padding-left: 6vh;
+	color: #FFC860;
+}
+
+content {
+	display: flex;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow: hidden;
+}
+
+pane {
+	display: none;
+	flex: 1 1 0;
+	min-height: 0;
+	overflow-y: auto;
+}
+
+pane:shown {
+	display: block;
+}
+
+select-button {
+	display: flex;
+	align-items: center;
+	height: 5vh;
+	margin: 0 1.6vh 0.8vh 6vh;
+	padding: 0 2vh;
+	cursor: pointer;
+	tab-index: auto;
+	focus: auto;
+	decorator: horizontal-gradient(#0A1240F0 #0C3A66D0);
+}
+
+select-button:hover {
+	color: #FFFFFF;
+}
+
+select-button:focus {
+	color: #FFFFFF;
+	margin-left: 0;
+	padding-left: 8vh;
+	decorator: image(cursor contain left center), horizontal-gradient(#1C2C86F0 #1A62A8E0);
+}
+
+key {
+	flex: 1 1 0;
+	white-space: nowrap;
+}
+
+value {
+	flex: 0 0 44vh;
+	text-align: center;
+	white-space: nowrap;
+	color: #9FC4EC;
+}
+
+select-button:focus value {
+	color: #FFE0A0;
+	decorator: image(arrow-left contain left center), image(arrow-right contain right center);
+}
+
+/* A page of plain choices. */
+pane.list select-button {
+	height: 6.4vh;
+	font-size: 3.6vh;
+	text-transform: uppercase;
+}
+
+.section-heading {
+	display: block;
+	margin: 0.6vh 0 0.8vh 6vh;
+	font-family: "Michroma";
+	font-size: 2.2vh;
+	color: #F4F4F0;
+}
+
+.section-heading.spaced {
+	margin-top: 2vh;
+}
+
+.readout {
+	display: block;
+	padding: 0.8vh 2vh 0 8vh;
+	font-size: 2.2vh;
+	color: #8FB0D8;
+}
+
+#about p {
+	margin: 1vh 2vh 1vh 8vh;
+	word-break: break-word;
+}
+
+#update_details {
+	white-space: pre-line;
+}
+
+.heading {
+	font-family: "Michroma";
+	font-size: 1.9vh;
+	line-height: 3vh;
+	color: #F4F4F0;
+}
+
+#row_help {
+	height: 4.6vh;
+	font-size: 2.8vh;
+	padding-left: 1.4vh;
+	white-space: nowrap;
+}
+
+.keys {
+	font-size: 2.3vh;
+	padding-left: 1.4vh;
+	color: #8FB0D8;
+}
+
+glyph {
+	margin: 0 0.15em 0 0.7em;
+	font-family: PromptFont;
+	font-weight: normal;
+	font-size: 1.25em;
+	color: #FFFFFF;
+	font-effect: none;
+}
+
+.keys glyph:first-child {
+	margin-left: 0;
+}
+
+scrollbarvertical {
+	width: 1vh;
+}
+
+scrollbarvertical slidertrack {
+	background-color: rgba(255, 255, 255, 12%);
+}
+
+scrollbarvertical sliderbar {
+	width: 1vh;
+	min-height: 4vh;
+	background-color: #2E78B8;
+}
+
+scrollbarvertical sliderarrowdec,
+scrollbarvertical sliderarrowinc {
+	height: 0;
+}

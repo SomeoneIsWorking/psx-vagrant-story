@@ -23,6 +23,9 @@ struct NativeOwnerRegistration {
 // Required so leaves cannot be registered against an image this Core has not published.
 NativeOwnerRegistration installResidentNativeOwners(Core &core, psx::cpu::ImageIdentity residentImage);
 
+// The native owners of the TITLE generation just published; aborts naming the one that refused.
+void installTitleNativeOwners(Core &core);
+
 // The native owners of the BATTLE generation just published, by `_loadBattlePrg` or a loaded state; aborts naming the
 // one that refused.
 void installBattleNativeOwners(Core &core);

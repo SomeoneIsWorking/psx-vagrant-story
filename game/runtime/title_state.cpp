@@ -54,11 +54,11 @@ void TitleState::restored(Core &core) {
     installBattleNativeOwners(core);
     lucent::info("vagrant-state", "the loaded state's BATTLE generation took its native owners");
   }
-  for (const auto &[kind, base] :
-       {std::pair{OverlayKind::Title, card_slot::kTitleBase}, std::pair{OverlayKind::Plugin, card_slot::kMenuBase}}) {
-    if (std::find(republished.begin(), republished.end(), kind) != republished.end()) {
-      card_slot::install(core, base);
-    }
+  if (std::find(republished.begin(), republished.end(), OverlayKind::Title) != republished.end()) {
+    installTitleNativeOwners(core);
+  }
+  if (std::find(republished.begin(), republished.end(), OverlayKind::Plugin) != republished.end()) {
+    card_slot::install(core, card_slot::kMenuBase);
   }
   staged_.reset();
 }

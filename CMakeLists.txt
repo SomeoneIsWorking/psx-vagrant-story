@@ -41,6 +41,7 @@ add_library(vagrant_game STATIC
   game/images/battle_transfer.cpp
   game/images/overlay_images.cpp
   game/images/title_transfer.cpp
+  game/input/controls.cpp
   game/input/pad_buffers.cpp
   game/render/battle_cull.cpp
   game/render/battle_cards.cpp
@@ -59,10 +60,14 @@ add_library(vagrant_game STATIC
   game/save/title_memcard_init.cpp
   game/save/title_save_check.cpp
   game/title/save_point_start.cpp
+  game/title/game_options.cpp
   game/title/settings.cpp
-  game/title/title_exec_phase.cpp)
+  game/title/title_exec_phase.cpp
+  game/ui/options_menu.cpp)
 target_include_directories(vagrant_game PUBLIC game)
-target_link_libraries(vagrant_game PUBLIC psxport)
+# touch_ui: battle_hud.cpp asks psxport's TouchPad whether the touch controls show, and that header needs it.
+target_link_libraries(vagrant_game PUBLIC psxport PRIVATE touch_ui::touch_ui)
+psxport_add_menu_skin(vagrant_game NAME vagrant DIR assets/menu)
 
 # The shipping product: the framework main over the title's catalog and psxport's dynarec-only executor.
 psxport_add_product(

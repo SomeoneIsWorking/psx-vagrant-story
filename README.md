@@ -40,15 +40,29 @@ different one.
 
    It needs a graphics card with Vulkan support.
 
-Play with a controller or the keyboard. Esc opens the port's own menu, with the picture settings and the options
-above; F11 switches full screen.
+Play with a controller, keyboard and mouse, or a touch screen. Options, on the title screen and in
+the pause menu, holds everything: the picture, the camera, what the game shows, the sound and the controls. Esc opens it at any time; F11
+switches full screen.
 
-| PlayStation button | Key |
-|---|---|
-| D-pad | Arrow keys or W A S D |
-| Cross, Circle, Square, Triangle | K, L, J, I |
-| L1, R1, L2, R2 | Q, E, 1, 3 |
-| Start, Select | Enter, Right Shift or Tab |
+| Action | Keyboard and mouse | Controller |
+|---|---|---|
+| Move | W A S D or arrow keys | Left stick or D-pad |
+| Camera | Mouse | Right stick |
+| Draw the weapon, attack, confirm | Left button; Enter confirms too | B |
+| Open, push, put the weapon away | F | A |
+| Cancel, back | Right button or Backspace | A |
+| Jump | Space | X |
+| Battle abilities 1, 2, 3 | 1, 2, 3 | B, Y, X |
+| Menu | Tab | Y |
+| Quick menu, held | Left Ctrl | Left trigger |
+| Walk, held | Left Shift | Right trigger |
+| Swing the camera, turn pages | Q, E | Bumpers |
+| Zoom | Mouse wheel or Z | View |
+| First person, skip a scene | V | Menu |
+| Quick save, quick load | F5, F9 | None until you set one |
+| Speed the game up, held | Key left of 1 | None until you set one |
+
+Every key and button can be changed in the menu, under Controls. A touch screen gets buttons of its own at the first touch, and they can be moved.
 
 ## Screenshots
 
@@ -61,7 +75,7 @@ above; F11 switches full screen.
 In v0.3.3, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
-- There is no autosave yet; save at the game's own save points.
+- There is no autosave yet; save at the game's own save points, or with quick save (F5).
 - The macOS version starts on an Apple silicon Mac, but has not been played there.
 
 Press B in the game to save a report of what went wrong, or [open an
