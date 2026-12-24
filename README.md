@@ -58,7 +58,7 @@ above; F11 switches full screen.
 
 ## Known problems
 
-In v0.3.2, the current release:
+In v0.3.3, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
 - There is no autosave yet; save at the game's own save points.
