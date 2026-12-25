@@ -74,9 +74,10 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.4.1, the current release:
+In v0.4.2, the current release:
 
-- **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
+- **Nobody has confirmed a full playthrough of this version yet.** Every room loads and the credits play, but only the early areas
+  have been played, so something later in the game may still break.
 - There is no autosave yet; save at the game's own save points, or with quick save (F5).
 - Quick saves have not been tried in a scene.
 - The touch controls have been tried only on a PC, not on a real touch screen.
