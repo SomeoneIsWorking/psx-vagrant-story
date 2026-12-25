@@ -27,6 +27,10 @@ public:
 // this executable's addresses, the PadInitDirect buffers and the debug menu.
 class Runtime final : public psx::game::GameRuntime {
 public:
+  // The game draws 224 lines, 8 below the television's first.
+  psx::present::VisibleLines visibleLines() const override {
+    return {.top = 8, .count = 224};
+  }
   Runtime();
 
   // Checks the title PS-X header, publishes the resident generation and registers its native leaves against it.
