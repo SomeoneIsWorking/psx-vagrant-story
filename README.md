@@ -74,7 +74,7 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.4.0, the current release:
+In v0.4.1, the current release:
 
 - **The game has not been played past its early areas in this port**, so it may not be possible to finish it.
 - There is no autosave yet; save at the game's own save points, or with quick save (F5).
