@@ -10,6 +10,6 @@ updated: 2026-12-26
 
 - **Vision ring** (SCREFF2 `0x800F9FB8`, the white edge around visions, rooms 164, 173, 200): its corners stood at the 4:3 picture's.
   `vision_ring` moves them to the wide picture's and adds the two sides. Seen 2026-12-26 in rooms 164 and 173.
-- **Left:** the motion blur `func_8007D734` draws the last picture back slightly larger, 320 columns wide. In room 415's white dream a box
-  of 0xF5 grey stands in 0xFF white, and in room 102's wings the sides are brighter than the middle. A scaled read of a displayed buffer has no
-  margins on psxport's canvas; only a 1:1 one has.
+- **Motion blur** (`func_8007D734`): the last picture is drawn back scaled or turned, 320 columns wide. psxport carries only a 1:1 read of a
+  displayed buffer into the margins, so `motion_blur` adds each margin as runs of rows that read it whole pixels away, in the margins
+  alone. Seen 2026-12-26 in room 415's white dream (one white from edge to edge) and room 102's wings and turning light.

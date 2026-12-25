@@ -17,6 +17,7 @@
 #include "render/battle_hud.h"
 #include "render/battle_projection.h"
 #include "render/battle_sky.h"
+#include "render/motion_blur.h"
 #include "runtime/session.h"
 #include "save/card_slot_answer.h"
 #include "ui/options_menu.h"
@@ -140,6 +141,10 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!battle_effects::installBattleEffects(core)) {
     lucent::error("vagrant-owners", "BATTLE scanlines and rain were not installed");
+    std::abort();
+  }
+  if (!motion_blur::installMotionBlur(core)) {
+    lucent::error("vagrant-owners", "BATTLE motion blur was not installed");
     std::abort();
   }
   if (!battle_hud::installBattleHud(core)) {

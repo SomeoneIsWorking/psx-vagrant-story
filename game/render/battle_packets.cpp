@@ -9,18 +9,20 @@
 namespace vagrant::battle_packets {
 namespace {
 
-// rood-reverse vs_main_frameBuf, vs_main_ot[2] and vs_main_prims[2] (vs_battle_exec allocates 0x20000 bytes each);
-// the walk starts at ot + 2081 entries.
+// rood-reverse vs_main_frameBuf, vs_main_ot[2] and vs_main_prims[2] (vs_battle_exec allocates 0x20000 bytes each).
 constexpr std::uint32_t kBackBuffer = 0x8005E210u;
 constexpr std::uint32_t kOrderingTables = 0x80055C80u;
 constexpr std::uint32_t kPacketBuffers = 0x8005E0C0u;
 constexpr std::uint32_t kPacketBufferBytes = 0x20000u;
-constexpr std::uint32_t kWalkRoot = 0x2084u;
 
 } // namespace
 
+std::uint32_t backBuffer(Core &c) {
+  return c.mem_r32(kBackBuffer);
+}
+
 void makeRoom(Core &c) {
-  const std::uint32_t buffer = c.mem_r32(kBackBuffer) * 4u;
+  const std::uint32_t buffer = backBuffer(c) * 4u;
   const std::uint32_t begin = c.mem_r32(kPacketBuffers + buffer);
   c.hostPackets.makeRoom(c,
                          {.root = c.mem_r32(kOrderingTables + buffer) + kWalkRoot,

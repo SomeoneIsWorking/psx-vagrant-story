@@ -65,6 +65,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | battle cull | `game/render/battle_cull.*` | BATTLE's room quad reject `0x80098014`, widened by the canvas margin |
 | battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3; the crossfades `0x800CC128` and `0x800CC600` darken the margins with the middle |
 | vision ring | `game/render/vision_ring.*` | SCREFF2's white ring `0x800F9FB8`, to the wide picture's corners |
+| motion blur | `game/render/motion_blur.*` | BATTLE's blur `0x8007D734`: the last picture, turned and scaled, carried on into the margins |
 | battle menu | `game/render/battle_menu.*` | `vs_battle_menuState.currentMenu` `0x800F51C0`: a MENU?.PRG screen (menu 1..0x1E) is up, so `AspectPolicy` holds 4:3; the command list (menu 0) stays widened |
 | guest RAM reads | `game/render/guest_ram.h` | `readGuest<N>` for the render owners |
 | battle HUD | `game/render/battle_hud.*` | The HUD elements at the sides of the 320-column picture (`0x800CA2DC` gauges and figure, `0x8008AC78` minimap, the part names, chain words and target arrow) at the drawn picture's edges |

@@ -52,6 +52,7 @@ add_library(vagrant_game STATIC
   game/render/battle_sky.cpp
   game/render/battle_projection.cpp
   game/render/title_splash.cpp
+  game/render/motion_blur.cpp
   game/render/vision_ring.cpp
   game/runtime/runtime.cpp
   game/runtime/session.cpp
