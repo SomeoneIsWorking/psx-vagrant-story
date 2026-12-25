@@ -1,7 +1,7 @@
 ---
 id: 0073
 title: Takes for a trailer
-status: in-progress
+status: done
 created: 2026-12-25
 updated: 2026-12-25
 ---
@@ -12,46 +12,49 @@ The Vagrant Story part of psxport plan 0294: the takes only. Music, cut, caption
 
 ## State (2026-12-25)
 
-**No take is filmed and `tools/trailer.py` is not written.** The work stopped for a restart of the PC while the first scouting run still
-waited in the Ally's queue. The product is built there (`~/agents/psx/psx-vagrant-story`, from e4bb467).
+**All takes are filmed at 1920x1080** by `tools/trailer.py`, on the Ally, and lie in `scratch/film/takes/` on the Fedora PC (not in git).
+They are looked at on contact sheets, and the moving ones measured with psxport's `tools/port/film_motion.py`: even steps, no held pictures.
 
-## What the takes may show
+They show the port after v0.4.0: issue 0074 and psxport's issues 0296 and 0207 are fixed in them. So the release comes before the trailer.
 
-From the notes of v0.4.0, the current release, and the code. All are missing:
+## The takes
 
-| take | what | in the port |
+60 pictures a second. The music is silent and the effects are kept, but the title menu has its own music.
+
+| take | pictures | shows |
 |---|---|---|
-| wide, wide-4x3 | a room, 16:9 against 4:3 (`aspect` 1 and 0) | `game/render/battle_*` |
-| fight, fight-4x3 | the same in a fight | the same |
-| fps-60, fps-30 | a run with the camera moving (`fps60` 1 and 0) | `game/frame/draw_replay.*`; the game runs at 30 or 15 |
-| sharp, sharp-native | a near face or figure (`setires` 0 and 1) | psxport |
-| camera | the right stick round Ashley | `game/camera/stick_camera.*` |
-| title | Options on the title menu | `game/ui/options_menu.*` |
-| menu | Tab, Options, Controls, a key changed | the same, `game/input/controls.*` |
-| touch | stick, sword, jump, a drag for the camera | `game/input/controls.*` |
-| quick | F5, a loss, F9 | psxport plan 0288 |
-| speed-3x | the key left of 1 (`key 53`) | psxport |
-| end | a calm room, 420 pictures | |
+| wide, wide-4x3 | 0-375 | the camera over the roofs of the town, 16:9 against 4:3; from 390 a knight |
+| hall, hall-4x3 | 0-260 | Ashley runs a round in the hall |
+| fight, fight-4x3 | 20-500 | the sphere and the choice of a limb (20-100), the blow (155), then chained abilities at 235 and 315; "Numbness" from 440 |
+| fps-60, fps-30 | 50-220 | the round with the camera turning, 60 against 30 |
+| sharp, sharp-native | 0-205 | a knight near the camera, Auto resolution against the original's |
+| camera | 144-420 | the right stick turns the camera round Ashley; before 144 the black outside of the courtyard is in the picture |
+| tower | 0-205 | Ashley under the clock tower, against the sky, with its bell; still from about 120 |
+| quick | 0-490 | F5 (4), a blow (100), F9 (235), the same blow answered with a defense ability (325) |
+| speed-3x | 0-240 | three rounds of the hall at 3 times the speed |
+| touch | 0-420 | stick, a drag for the camera (76-166), jump (186), stick, sword (330) |
+| menu | 0-800 | Tab (10), Options (190), Picture (270-390), Controls (480), Jump set to G (700) |
+| title | 0-420 | the title menu, Options opens at 135 |
+| end | 0-420 | a calm room with torches; it has no sound of its own |
 
-- **Not a claim:** a Continue of the port's own. The title's Continue is the original's; there is no autosave (README, Known problems).
-- **Not tried by anyone yet:** a quick save in a fight, a battle ability in a fight. Look at both before a take uses them.
+**Not a claim:** a Continue of the port's own. The title's Continue is the original's; there is no autosave (README, Known problems).
 
 ## Facts for the script
 
-Read from the code and the decomp. Nothing here has been run for the trailer yet.
+- `start N`, sent before the title menu opens, begins a new game at save point N; `warp save point N` (0 to 34) goes on from there. A warp waits for
+  free roam: `0x800F196C` is 1 and `0x800F1A48` is 0. Save points 5 and 18 open a box that waits for a button; 7 begins a scene.
+- `w32 800378E4 FFFFFFFF` (`g_Sound_MutedMusicChannelMask`) silences the music and leaves the effects. A state keeps it.
+- A quick save in a fight and the battle abilities work.
+- A game frame is two pictures. Presses at pictures of mixed parity land a game frame earlier or later from film to film, which breaks a chain; the
+  script puts them all at even pictures. The game's random number moves on once in a game frame, so a take that begins a frame later may miss or
+  show other words: the script compares that number at the end of a pair, and films a fight again without three chains or with a miss.
+- `speed-3x` shows 90 game frames a second in 60 pictures, so its steps are one and two frames in turn. The player sees the same.
+- The states in `scratch/film/states` belong to the build that made them; `--fresh` makes them again. Look at the fight and `quick` after that:
+  their presses fit the states of these takes.
+- Traps other titles met: a state loaded while a warp is pending is carried off by it; touch buttons come only with the first touch; a menu that is
+  open holds the game, so waiting for pictures ends in an error.
+- Game Over jumps to 4:3 (issue 0075), so no take goes that far.
 
-- `start N`, sent before the title menu opens, begins a new game at save point N; `warp save point N` (0 to 34) goes on from there. `start prologue`
-  is the opening, for near faces. A warp waits for free roam: `0x800F196C` is 1 and `0x800F1A48` is 0.
-- **Music.** The game has no volume option. `w32 800378E4 FFFFFFFF` (`g_Sound_MutedMusicChannelMask`) should silence the music's channels and
-  leave the effects; write it before a moment is saved, so that the state holds it. To be heard first.
-- `aspect` and `fps60` are read when a run starts, `setires` at once. Control ports 6200 to 6209.
-- Traps other titles met: a state loaded while a warp is pending is carried off by it; touch buttons come only with the first touch, so tap twice
-  before the take and give it a run of its own; a menu that is open holds the game, so waiting for pictures ends in an error.
-- Save points 5 and 18 open a box on arrival that waits for a button.
+## After this
 
-## Next step
-
-1. Start a scouting session on the Ally (`scratch/film/scout/` on the Fedora PC: `scout.py` runs there and takes Python from `go`; `sheet` and
-   `strip` make contact sheets) and take a picture at each of the 35 save points.
-2. Find a fight: a room beside a save point, or the wine cellar's two guards after the opening.
-3. Write `tools/trailer.py` after psx-crash's and film the table above.
+The port is released first; then psxport's plan 0294 cuts the trailer from these takes.

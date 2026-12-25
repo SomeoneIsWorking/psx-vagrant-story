@@ -8,8 +8,8 @@
 It needs a build in build/agent, the disc (PSXPORT_VAGRANT_DISC), ffmpeg and a display; the workspace's `ally.py run` gives
 all of them. A *moment* is a place reached by a warp to a save point and kept as a state in scratch/film/states, also for the
 next run of this script (`--fresh` makes them again); a *take* loads its moment, so two takes of one moment differ only in
-their settings and line up picture by picture. Takes with the same `pair` are filmed again until Ashley stands at the same
-place at the end of each.
+their settings and line up picture by picture. Takes with the same `pair` are filmed again until the game's
+play was the same to the end of each.
 
 The music's channels are silent and the effects are kept. Ashley has learned three chain and three defense abilities, and
 in the fight has more HP and strength than a new game gives.
@@ -35,6 +35,8 @@ SETTINGS = {"aspect": "1", "fps60": "1", "ires": "0"}
 # BATTLE's field mode (1 is free roam), its transition step, its actors, and in an actor the tile and the statistics.
 FIELD_MODE, TRANSITION, ACTORS, TILE, STATISTICS = 0x800F196C, 0x800F1A48, 0x800F1928, 0x2C, 0x3C
 SKELETON = 4  # its actor in the blue hall
+CHAINED, CHANCE = 0x800F19CC, 0x800EC26C  # BATTLE's attack, whose first word counts its chains, and randState
+CHANCE_STEP = 0x19660D  # vs_battle_getRandBits
 MUTED_MUSIC = 0x800378E4  # g_Sound_MutedMusicChannelMask
 ACTIONS, ACTION_SIZE, LEARNED = 0x8004B9DC, 0x34, 0x8000  # vs_main_actions; the word at 0xC holds `unlocked`
 # In the settings, on Circle, Triangle and Square: Heavy Shot, Mind Assault, Numbing Claw; Impact Guard, Shadow Guard, Phantom Shield.
@@ -66,6 +68,8 @@ class Take:
     live: Mapping[str, str] = field(default_factory=dict)  # settings changed in the run
     pair: str = ""
     rate: int = 60  # pictures the game shows in a second of its time
+    chains: int = 0  # the battle abilities that must have worked
+    wound: int = 0  # the HP the skeleton must have lost: a blow that misses costs it fewer
     alone: bool = False  # leaves a menu, a changed key or the touch buttons behind: a run of its own
 
 
@@ -132,14 +136,14 @@ TAKES = {
     "wide-4x3": Take("town", 420, start=NARROW, pair="town"),
     "hall": Take("hall", 260, LOOP, pair="hall"),
     "hall-4x3": Take("hall", 260, LOOP, NARROW, pair="hall"),
-    "fight": Take("fight", 500, CHAIN, pair="fight"),
-    "fight-4x3": Take("fight", 500, CHAIN, NARROW, pair="fight"),
+    "fight": Take("fight", 500, CHAIN, pair="fight", chains=3, wound=80),
+    "fight-4x3": Take("fight", 500, CHAIN, NARROW, pair="fight", chains=3, wound=80),
     "fps-60": Take("hall", 240, TURNING, pair="turning"),
     "fps-30": Take("hall", 240, TURNING, AS_IT_WAS, pair="turning", rate=30),
     "sharp": Take("knights", 205),
     "sharp-native": Take("knights", 205, live=NATIVE),
     "camera": Take("canal", 420, (*stick(20, 230, across=80), *stick(230, 300, down=60), *stick(300, 400, across=-80))),
-    "quick": Take("loss", 490, LOSS),
+    "quick": Take("loss", 490, LOSS, chains=1),
     "speed-3x": Take("hall", 240, ((2, "key 53 down"), *paced(LOOP, 1 / 3), *((at + 78, line) for at, line in paced(LOOP, 1 / 3)), *((at + 156, line) for at, line in paced(LOOP, 1 / 3)), (236, "key 53 up")), rate=90),
     "end": Take("torches", 420),
     "tower": Take("tower", 225),
@@ -158,7 +162,7 @@ def run_of(name: str) -> tuple[tuple[tuple[str, str], ...], str]:
 class Stage(filming.Film):
     """One run of the game."""
 
-    ends: dict[str, str] = {}  # by pair
+    ends: dict[str, tuple[int, int]] = {}  # by pair
 
     def __init__(self, start: Mapping[str, str], out: Path, size: tuple[int, int], port: int, title: bool) -> None:
         self.takes, self.scale = out, size[0] / 1920
@@ -271,9 +275,17 @@ class Stage(filming.Film):
             print(f"[trailer] {name}: {self.command(f'state save {path}')}", flush=True)
         return path
 
-    def place(self) -> str:
-        """The tile Ashley stands on."""
-        return f"{self.client.word(self.client.word(ACTORS) + TILE):08X}"
+    def place(self) -> tuple[int, int]:
+        """The tile Ashley stands on and the game's random number."""
+        return self.client.word(self.client.word(ACTORS) + TILE), self.client.word(CHANCE)
+
+    def skeleton_health(self) -> int:
+        return self.client.word(self.client.word(self.client.word(ACTORS + 4 * SKELETON) + STATISTICS) + 0x18) & 0xFFFF
+
+    def paired(self, pair: str, end: tuple[int, int]) -> bool:
+        """Whether a take ended as the first of its pair did. The pause that ends a take can come a game frame late."""
+        tile, chance = self.ends.setdefault(pair, end)
+        return tile == end[0] and (chance == end[1] or chance * CHANCE_STEP & 0xFFFFFFFF == end[1] or end[1] * CHANCE_STEP & 0xFFFFFFFF == chance)
 
     def placed(self, line: str) -> str:
         """A touch given for 1920x1080, at this film's size."""
@@ -284,36 +296,41 @@ class Stage(filming.Film):
 
     def shoot(self, name: str) -> None:
         take = TAKES[name]
+        health = 0
         state = None if take.moment == "title" else self.moment(take.moment)
         if name == "touch":  # the first touch only brings up the buttons, and they stay
             self.send("play")
             for _ in range(2):
                 self.send(self.placed("touch 3 tap 960 330 4"))
                 self.wait(60)
-        for shift in (0, -1, 1, -2, 2):
+        for shift in (0, 1, 0, 1, 0, 1, -1):
             if state:
                 self.send("pause")
                 self.command(f"state load {state}")
                 for key, value in take.live.items():
                     self.send(f"setires {value}" if key == "ires" else f"cvar {key} {value}")
                 self.step(SETTLE)
+                health = self.skeleton_health() if take.wound else 0
                 time.sleep(0.5)  # the picture that stood before the load is gone
             share = take.rate / 60
-            # A press can land a game frame off; the next try moves them all by a picture.
-            events = [(max(2, round(at * share) + shift), self.placed(line)) for at, line in take.events]
+            # Two pictures are one game frame. A press at the wrong one of them lands a game frame earlier or later from film to
+            # film, so all presses are at even pictures and the next try moves them all by one.
+            events = [(max(2, round(at * share / 2) * 2 + shift), self.placed(line)) for at, line in take.events]
             pictures = round(take.pictures * share)
             filming.FPS = take.rate
             path = self.take(name, pictures, [(1, "play"), *events, (pictures, "pause")])
-            end = self.place() if state else ""
-            print(f"[trailer] {name}: ends at {end}", flush=True)
+            end = self.place() if state else (0, 0)
+            chains = self.client.word(self.client.word(CHAINED)) if state else 0
+            wound = health - self.skeleton_health() if take.wound else 0
+            print(f"[trailer] {name}: shift {shift}, ends at {end[0]:08X} {end[1]:08X}, {chains} chains, wound {wound}", flush=True)
             self.release()
             for key in take.live:
                 self.send(f"setires {SETTINGS['ires']}" if key == "ires" else f"cvar {key}")
             self.send("play")
-            if not take.pair or self.ends.setdefault(take.pair, end) == end:
+            if chains >= take.chains and wound >= take.wound and (not take.pair or self.paired(take.pair, end)):
                 break
         else:
-            print(f"[trailer] {name}: never ended as the first of its pair did", flush=True)
+            print(f"[trailer] {name}: never came out as it should", flush=True)
         if take.rate != 60:
             even = path.with_suffix(".even.mov")
             subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(path), "-vf", "fps=60", "-c:v", "libx264", "-preset", "veryfast",
