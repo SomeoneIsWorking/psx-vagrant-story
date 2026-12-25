@@ -1,11 +1,34 @@
 #include "render/battle_packets.h"
 
 #include "core.h"
-#include "execution/dynarec_dispatch.h"
 #include "emit_memory.h"
+#include "execution/dynarec_dispatch.h"
 #include "gte_registers.h"
+#include "host_packets.h"
 
 namespace vagrant::battle_packets {
+namespace {
+
+// rood-reverse vs_main_frameBuf, vs_main_ot[2] and vs_main_prims[2] (vs_battle_exec allocates 0x20000 bytes each);
+// the walk starts at ot + 2081 entries.
+constexpr std::uint32_t kBackBuffer = 0x8005E210u;
+constexpr std::uint32_t kOrderingTables = 0x80055C80u;
+constexpr std::uint32_t kPacketBuffers = 0x8005E0C0u;
+constexpr std::uint32_t kPacketBufferBytes = 0x20000u;
+constexpr std::uint32_t kWalkRoot = 0x2084u;
+
+} // namespace
+
+void makeRoom(Core &c) {
+  const std::uint32_t buffer = c.mem_r32(kBackBuffer) * 4u;
+  const std::uint32_t begin = c.mem_r32(kPacketBuffers + buffer);
+  c.hostPackets.makeRoom(c,
+                         {.root = c.mem_r32(kOrderingTables + buffer) + kWalkRoot,
+                          .begin = begin,
+                          .end = begin + kPacketBufferBytes,
+                          .cursor = kPacketCursor},
+                         kPacketBufferBytes / 2u);
+}
 
 void addPrim(Core &c, std::uint32_t bucket, std::uint32_t packet) {
   const std::uint32_t head = c.mem_r32(bucket);
@@ -38,8 +61,8 @@ void loadViewMatrix(Core &c) {
 
 Projected project(Core &c, std::int16_t vx, std::int16_t vy, std::int16_t vz) {
   psx::cpu::Gte &gte = c.gte();
-  gte.writeData(psx::gte::kVxy0, (static_cast<std::uint32_t>(static_cast<std::uint16_t>(vy)) << 16u) |
-                                     static_cast<std::uint16_t>(vx));
+  gte.writeData(psx::gte::kVxy0,
+                (static_cast<std::uint32_t>(static_cast<std::uint16_t>(vy)) << 16u) | static_cast<std::uint16_t>(vx));
   gte.writeData(psx::gte::kVz0, static_cast<std::uint32_t>(static_cast<std::int32_t>(vz)));
   gte.execute(psx::gte::kRtps);
   Projected out;
@@ -59,7 +82,8 @@ Vector rotTrans(Core &c, std::uint32_t address) {
   gte.writeData(psx::gte::kVxy0, c.mem_r32(address));
   gte.writeData(psx::gte::kVz0, static_cast<std::uint32_t>(static_cast<std::int16_t>(c.mem_r16(address + 4u))));
   gte.execute(kRtv0Tr);
-  return {static_cast<std::int32_t>(gte.readData(psx::gte::kMac1)), static_cast<std::int32_t>(gte.readData(psx::gte::kMac2)),
+  return {static_cast<std::int32_t>(gte.readData(psx::gte::kMac1)),
+          static_cast<std::int32_t>(gte.readData(psx::gte::kMac2)),
           static_cast<std::int32_t>(gte.readData(psx::gte::kMac3))};
 }
 

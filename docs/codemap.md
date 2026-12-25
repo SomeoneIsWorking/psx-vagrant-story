@@ -34,10 +34,10 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `vagrant::Session`, `session(core)` | `game/runtime/session.*` | Per-Core owners: overlay residency, libds field, resident/TITLE/save phases, the exec tail, BATTLE projection |
 | `TitleState` | `game/runtime/title_state.*`, `state_codec.h` | The machine state's `vagrant.host` section (`Runtime::nativeState`): the overlay slots, libds field and resident/TITLE/BATTLE phases with their suspended guest calls; a load stages owner copies, `restored` adopts them, rebuilds the slots through `OverlayImages::adoptRestored` and installs a restored BATTLE generation's owners |
 | `vagrant::FrameDriver` | `game/frame/frame_driver.*` | One guest frame: `LogicFrame::begin` (clock, OT spans, pad), audio per field, the one `presentation.commit` of the last wait's fields, CD IRQ poll, libds field, an armed warp, then the phases resume |
-| `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point | prologue>` |
-| `LocationWarp` | `game/frame/location_warp.*` | The save point arrival: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
+| `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`), `room <location> <x> <z>`, `ending` (the credits) and `start <save point | prologue>` |
+| `LocationWarp` | `game/frame/location_warp.*` | The arrival at a save point or any room: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
 | facts | `game/frame/vsync_facts.h` | libetc `VSync` and the field counter it polls |
-| `DrawReplay` | `game/frame/draw_replay.*` | BATTLE's replay frame: the camera track, sampled at the draw tail's entry, the model pass's scope for `ActorMotion`, and the steps withheld from in-betweens: the texture animation, the resident sound calls and LoadImage |
+| `DrawReplay` | `game/frame/draw_replay.*` | BATTLE's replay frame: the camera track and the event zoom (the GTE's H alone), sampled at the draw tail's entry, the model pass's scope for `ActorMotion`, and the steps withheld from in-betweens: the texture animation, the resident sound calls and LoadImage |
 | `DrawSection` | `game/frame/draw_section.*` | The draw tail `func_80069D78` to the present `func_8007629C`, whose DrawOTag follows its field wait |
 | `ActorMotion` | `game/frame/actor_motion.*` | BATTLE's models in an in-between: position, angles, root offset and joint angles recorded at `func_800B07DC` in the real model pass and blended there in replays |
 | `ShotCuts` | `game/frame/shot_cuts.h` | The event camera's placements and follow-camera switches, carried to the record that draws them as cuts |
@@ -63,13 +63,14 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `TitleSplashPhase` | `game/render/title_splash.*` | The publisher/developer splash, one host field per retail VSync |
 | `BattleProjectionOwner` | `game/render/battle_projection.*` | Observes the four resident SDK leaves that publish the 4:3 viewport |
 | battle cull | `game/render/battle_cull.*` | BATTLE's room quad reject `0x80098014`, widened by the canvas margin |
-| battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3 |
+| battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3; the crossfades `0x800CC128` and `0x800CC600` darken the margins with the middle |
+| vision ring | `game/render/vision_ring.*` | SCREFF2's white ring `0x800F9FB8`, to the wide picture's corners |
 | battle menu | `game/render/battle_menu.*` | `vs_battle_menuState.currentMenu` `0x800F51C0`: a MENU?.PRG screen (menu 1..0x1E) is up, so `AspectPolicy` holds 4:3; the command list (menu 0) stays widened |
 | guest RAM reads | `game/render/guest_ram.h` | `readGuest<N>` for the render owners |
 | battle HUD | `game/render/battle_hud.*` | The HUD elements at the sides of the 320-column picture (`0x800CA2DC` gauges and figure, `0x8008AC78` minimap, the part names, chain words and target arrow) at the drawn picture's edges |
 | battle sky | `game/render/battle_sky.*` | BATTLE's sky dome `0x8009820C` and tiled backdrop `0x8009147C` (native, rejects widened) and the flat backdrop fill in `0x8008EC48`, spanning the canvas margins |
 | battle effects | `game/render/battle_effects.*` | the scanline pass `0x800BB874` (packets re-spanned) and the room particle passes natively, their seen test on the widened columns: rain `0x8008F440`, snow `0x8008FDC4`, embers `0x8008FAC8`, screen-space dust `0x80090434` (and its 320-column repeats in the margins) |
-| battle packets | `game/render/battle_packets.*` | BATTLE's packet scratch for the native passes: cursor, OT, view matrix, AddPrim, insertTPage, RotTransPers and its SWC2 with the vertex place, RotTrans, rsin/rcos |
+| battle packets | `game/render/battle_packets.*` | BATTLE's packet scratch for the native passes: the hand-over of a filling packet buffer to the host (`makeRoom`), cursor, OT, view matrix, AddPrim, insertTPage, RotTransPers and its SWC2 with the vertex place, RotTrans, rsin/rcos |
 | `SavePointStart` | `game/title/save_point_start.*` | `start <save point>`: in place of the title menu, TITLE's Continue exit (`setTitleExitFlags(1)`) over the new-game data with the save point's spawn point; `start prologue` (the index past the last save point): TITLE's New Game exit (`setTitleExitFlags(0)`) |
 | `TitleExecPhase` | `game/title/title_exec_phase.*` | TITLE `vs_title_exec` after the save check, as guest code; reports the option it returned |
 | save phases | `game/save/title_save_check.*`, `title_memcard_init.*` | `_saveFileExists` and `_initMemcard` with finite reads in place of the CD queue |

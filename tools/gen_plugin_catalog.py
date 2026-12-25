@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Writes game/images/plugin_catalog.inc: the overlays the game loads after INITBTL (EFFECT/PLG*.BIN, EFFPURGE.BIN,
-GIM/SCREFF2.PRG and MENU/MAINMENU.PRG at 0x800F9800; MENU/MENU?.PRG at 0x80102800), each with its load base, disc LBA,
+GIM/SCREFF2.PRG and MENU/MAINMENU.PRG at 0x800F9800; MENU/MENU?.PRG at 0x80102800; ENDING/ENDING.PRG over BATTLE at
+0x80068800), each with its load base, disc LBA,
 byte count and SHA-256 from the user's disc.
 
     uv run --no-project python tools/gen_plugin_catalog.py "<disc.chd>"
@@ -28,6 +29,8 @@ def base(path):
         return 0x800F9800
     if path.startswith("MENU/MENU") and path.endswith(".PRG"):
         return 0x80102800
+    if path == "ENDING/ENDING.PRG":
+        return 0x80068800
     return None
 
 

@@ -36,6 +36,10 @@ public:
   static constexpr std::uint32_t kTeleportEffect = 0u;
   static constexpr std::uint32_t kTeleportSpeed = 8u;
 
+  // Locations `vs_main_locationZoneMapIds` holds, and the tiles of a room's grid.
+  static constexpr std::uint32_t kLocations = 512u;
+  static constexpr std::uint32_t kGridTiles = 32u;
+
   struct Target {
     std::uint32_t location = 0;
     std::uint32_t x = 0;
@@ -47,18 +51,19 @@ public:
 
   explicit LocationWarp(Call4 call);
 
-  // Arms save point `index` (below kSavePoints.size()); the returned text answers the client.
-  std::string arm(std::size_t index);
+  // Arms an arrival, `name` in the log; the returned text answers the client.
+  std::string arm(const Target &target, std::string name);
   bool armed() const {
     return armed_.has_value();
   }
-  // Makes the armed transition when BATTLE is resident, in free roam and stopped at its own VSync; returns the
-  // save point it took. An armed warp waits through events and transitions.
-  std::optional<std::size_t> apply(Core &core, bool battleAtField);
+  // Makes the armed transition when BATTLE is resident, in free roam and stopped at its own VSync; true when it did.
+  // An armed warp waits through events and transitions.
+  bool apply(Core &core, bool battleAtField);
 
 private:
   Call4 call_;
-  std::optional<std::size_t> armed_;
+  std::optional<Target> armed_;
+  std::string name_;
 };
 
 } // namespace vagrant

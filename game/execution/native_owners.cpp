@@ -11,6 +11,7 @@
 #include "frame/draw_replay.h"
 #include "images/battle_transfer.h"
 #include "images/title_transfer.h"
+#include "render/battle_cards.h"
 #include "render/battle_cull.h"
 #include "render/battle_effects.h"
 #include "render/battle_hud.h"
@@ -131,6 +132,10 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!battle_sky::installBattleSky(core)) {
     lucent::error("vagrant-owners", "BATTLE sky dome and backdrop were not installed");
+    std::abort();
+  }
+  if (!battle_cards::installBattleCards(core)) {
+    lucent::error("vagrant-owners", "BATTLE card crossfade was not installed");
     std::abort();
   }
   if (!battle_effects::installBattleEffects(core)) {

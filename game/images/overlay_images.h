@@ -61,9 +61,9 @@ public:
   // Admits bytes already delivered to the slot; the caller proves the transfer completed.
   OverlayLoadResult adoptTransfer(OverlayKind kind);
   // A disc file the game just read to `destination`: when it is one of the plugin overlays (EFFECT/PLG*.BIN, EFFPURGE,
-  // SCREFF2, MAINMENU at INITBTL's base; MENU?.PRG at 0x80102800), publishes it in that base's slot after the
-  // SHA-256 check. A load that is no
-  // plugin answers an empty detail; a plugin whose bytes differ from the retail disc answers the refusal.
+  // SCREFF2, MAINMENU at INITBTL's base; MENU?.PRG at 0x80102800; ENDING.PRG at BATTLE's), publishes it in that base's
+  // slot after the SHA-256 check. A load that is no plugin answers an empty detail; a plugin whose bytes differ from
+  // the retail disc answers the refusal.
   OverlayLoadResult adoptPlugin(std::uint32_t lba, std::uint32_t destination);
   // The generation `kind` holds now, or nothing when another image owns its slot.
   std::optional<psx::cpu::ImageIdentity> resident(OverlayKind kind) const;

@@ -31,6 +31,10 @@ public:
   [[nodiscard]] const ActorMotion &actors() const {
     return actors_;
   }
+  // The projection distance the real frame draws with, and a replay's between that and the next frame's. An event
+  // zooms with it; only the GTE's register is blended, which a replay gives back, never the word the logic reads.
+  void keepZoom(Core &core);
+  void blendZoom(Core &core, float t) const;
   // Installs the tail's entry, its texture animation step, the model root transform and the camera cut sites on the
   // BATTLE image just loaded.
   [[nodiscard]] static bool install(Core &core);
@@ -38,6 +42,7 @@ public:
   [[nodiscard]] static bool installResident(Core &core, psx::cpu::ImageIdentity residentImage);
 
 private:
+  std::uint32_t zoom_ = 0;
   std::array<psx::present::MotionTrack, 1> tracks_;
   DrawSection section_;
   psx::present::ReplayFrame frame_;

@@ -4,6 +4,7 @@
 #include "core.h"
 
 #include <lucent/log.h>
+#include <utility>
 
 namespace vagrant {
 namespace {
@@ -22,19 +23,19 @@ LocationWarp::Target LocationWarp::target(std::size_t index) {
 LocationWarp::LocationWarp(Call4 call) : call_(call) {
 }
 
-std::string LocationWarp::arm(std::size_t index) {
-  armed_ = index;
-  return lucent::format("ok: warp armed for save point {} (location {})", index, target(index).location);
+std::string LocationWarp::arm(const Target &target, std::string name) {
+  armed_ = target;
+  name_ = std::move(name);
+  return lucent::format("ok: warp armed for {} (location {})", name_, target.location);
 }
 
-std::optional<std::size_t> LocationWarp::apply(Core &core, bool battleAtField) {
+bool LocationWarp::apply(Core &core, bool battleAtField) {
   if (!armed_ || !battleAtField || core.mem_r32(kScreenTransitionStep) != 0u ||
       core.mem_r32(kBattleLoopState) != kFreeRoam) {
-    return std::nullopt;
+    return false;
   }
-  const std::size_t index = *armed_;
+  const Target to = *armed_;
   armed_.reset();
-  const Target to = target(index);
   const std::uint32_t zone = core.mem_r8(kLocationZoneMapIds + to.location * 2u);
   const std::uint32_t map = core.mem_r8(kLocationZoneMapIds + to.location * 2u + 1u);
   core.r[29] -= kCallFrameBytes;
@@ -42,15 +43,15 @@ std::optional<std::size_t> LocationWarp::apply(Core &core, bool battleAtField) {
   call_(core, kLocationTransition, to.location, to.x, to.z, kTeleportEffect);
   core.r[29] += kCallFrameBytes;
   lucent::info("vagrant-warp",
-               "save point {}: location {} (zone {} map {}) at ({}, {}) requested, {} heap bytes free",
-               index,
+               "{}: location {} (zone {} map {}) at ({}, {}) requested, {} heap bytes free",
+               name_,
                to.location,
                zone,
                map,
                to.x,
                to.z,
                heap::freeBytes(core));
-  return index;
+  return true;
 }
 
 } // namespace vagrant

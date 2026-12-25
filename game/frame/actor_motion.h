@@ -17,6 +17,10 @@ public:
   // The model pass starts: a real one (`t` empty) records each model's drawn motion, a replay's blends to it.
   void openPass(std::optional<float> t);
   void closePass();
+  // Whether the pass is running: other callers build root transforms outside the draw.
+  [[nodiscard]] bool passOpen() const {
+    return mode_ != Mode::Idle;
+  }
   // func_800B07DC(a0 = `model`) is about to build the root transform from the model's angles, its position and the
   // root offset at 0x1F8003B0; the joint angles at +0x704 are read after it by func_800B28A8.
   void atRootTransform(Core &core, std::uint32_t model);

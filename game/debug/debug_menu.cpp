@@ -11,6 +11,13 @@
 #include <vector>
 
 namespace vagrant {
+namespace {
+
+std::string notInGame(Core &core) {
+  return core.game->frameDriverIf<FrameDriver>() != nullptr ? std::string() : "the game loop is not running";
+}
+
+} // namespace
 
 DebugMenu::DebugMenu() {
   warp({
@@ -24,15 +31,46 @@ DebugMenu::DebugMenu() {
                   .name = lucent::format("save point {}", point),
                   .arrive =
                       [point](Core &core) {
-                        return core.game->frameDriverAs<FrameDriver>().armWarp(static_cast<std::uint32_t>(point));
+                        return core.game->frameDriverAs<FrameDriver>().armWarp(LocationWarp::target(point),
+                                                                               lucent::format("save point {}", point));
                       },
               });
             }
             return points;
           },
+      .refusal = notInGame,
+  });
+  verb({
+      .name = "room",
+      .summary = "Warp to a room, at a tile of its grid",
+      .params = {psx::game::DebugParam::integer("location", 0, LocationWarp::kLocations - 1),
+                 psx::game::DebugParam::integer("x", 0, LocationWarp::kGridTiles - 1),
+                 psx::game::DebugParam::integer("z", 0, LocationWarp::kGridTiles - 1)},
+      .run =
+          [](const psx::game::DebugCall &call) {
+            const LocationWarp::Target target{
+                .location = call.values.u32(0), .x = call.values.u32(1), .z = call.values.u32(2)};
+            call.reply = call.core.game->frameDriverAs<FrameDriver>().armWarp(
+                target, lucent::format("room {}", target.location));
+          },
+      .refusal = notInGame,
+  });
+  verb({
+      .name = "ending",
+      .summary = "The credits and the return to the title",
+      .params = {},
+      .run =
+          [](const psx::game::DebugCall &call) {
+            session(call.core).execTitleTail.showEnding(call.core);
+            call.reply = "ok: the ending starts";
+          },
       .refusal =
           [](Core &core) {
-            return core.game->frameDriverIf<FrameDriver>() != nullptr ? std::string() : "the game loop is not running";
+            const Session &owners = session(core);
+            return owners.overlayImages.resident(OverlayKind::Battle).has_value() &&
+                           owners.execTitleTail.suspendedAtField()
+                       ? std::string()
+                       : "no game is being played";
           },
   });
   verb({

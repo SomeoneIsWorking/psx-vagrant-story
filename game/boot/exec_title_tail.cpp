@@ -48,6 +48,12 @@ void ExecTitleTail::advanceAfterField(Core &core) {
   lucent::info("vagrant-exec-tail", "vs_main_execTitle returned {}", step.value);
 }
 
+void ExecTitleTail::showEnding(Core &core) {
+  phase_ = dynarec::GuestPhase();
+  phase_.begin(core, "vs_main_showEndingAndReturnToTitle", resident::kShowEnding, resident::kExecTitleReturn);
+  suspendedAtField_ = false;
+}
+
 void ExecTitleTail::save(psx::platform::BlobWriter &out) const {
   state::writeEnum(out, state_);
   out.boolean(suspendedAtField_);

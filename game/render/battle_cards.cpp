@@ -3,7 +3,11 @@
 #include "render/guest_ram.h"
 
 #include "core.h"
+#include "execution/dynarec_dispatch.h"
+#include "render/battle_cull.h"
+#include "render/battle_packets.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <cstdlib>
 
@@ -30,6 +34,45 @@ inline constexpr std::uint32_t kGimBackground = 0xEu; // u16 15-bit colour; func
 inline constexpr std::uint32_t kGimLoaded = 3u;
 inline constexpr std::uint32_t kGimDrawModeFlicker = 2u; // func_800CCA90 draws mode 2 at zero brightness too
 
+// D_800EC25C by draw mode: func_800CC128 adds the picture to the last displayed one, func_800CC600 mixes the two in a
+// texture page, 64 columns at a time.
+inline constexpr std::uint32_t kGimDrawModeAdd = 1u;
+inline constexpr std::uint32_t kGimDrawModeMix = 3u;
+inline constexpr std::uint32_t kGimFullBrightness = 128u;
+inline constexpr std::uint32_t kAddCard = 0x800CC128u; // (gim, clut, ot)
+inline constexpr std::uint32_t kMixCard = 0x800CC600u; // (gim, clut, ot)
+
+struct GimState {
+  bool shown = false;
+  std::uint32_t drawMode = 0;
+  std::uint32_t brightness = 0;
+  bool mixing() const {
+    return shown && (drawMode == kGimDrawModeAdd || drawMode == kGimDrawModeMix) && brightness != kGimFullBrightness;
+  }
+};
+
+GimState gimState(const Core &core, std::uint32_t gim) {
+  const std::uint32_t flags = readGuest<2>(core, gim + kGimFlags);
+  GimState state{.drawMode = (flags >> 3u) & 7u, .brightness = readGuest<1>(core, gim + kGimBrightness)};
+  state.shown = (flags & 1u) != 0u && ((flags >> 6u) & 7u) == kGimLoaded &&
+                (state.brightness != 0u || state.drawMode == kGimDrawModeFlicker);
+  return state;
+}
+
+template <typename Test> bool anyGim(const Core &core, Test test) {
+  const std::uint32_t gims = readGuest<4>(core, kGims);
+  if (gims == 0u) {
+    return false;
+  }
+  for (std::uint32_t index = 0; index < kGimCount; ++index) {
+    const std::uint32_t gim = gims + (index * kGimStride);
+    if (test(gim, gimState(core, gim))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // The picture leaves nothing of the 320x240 screen open.
 bool coversScreen(const Core &core, std::uint32_t gim) {
   const std::uint32_t columns = readGuest<1>(core, gim + kGimColumns);
@@ -51,26 +94,53 @@ bool coversScreen(const Core &core, std::uint32_t gim) {
   return true;
 }
 
+// Both passes fade the last picture's 320 columns and leave the margins as this buffer last showed them, for it draws
+// every second frame only: they darken in place, as far as the middle fades in two frames.
+template <std::uint32_t Pass> void fadeRoomOverride(Core *host) {
+  Core &core = *host;
+  const std::uint32_t gim = core.r[4];
+  const std::uint32_t bucket = core.r[6];
+  dynarec::callOriginalToReturn(core, Pass, "Vagrant BATTLE card crossfade");
+  const std::uint32_t brightness = readGuest<1>(core, gim + kGimBrightness);
+  const std::int32_t margin = battle_cull::canvasMargin(core);
+  if (margin == 0 || brightness >= kGimFullBrightness) {
+    return;
+  }
+  // The brightest a dark room's margins get; a subtraction takes the same from every pixel.
+  constexpr std::uint32_t kReach = 96u;
+  constexpr std::uint32_t kWhole = kGimFullBrightness * kGimFullBrightness;
+  const std::uint32_t kept = kGimFullBrightness - brightness;
+  const std::uint32_t step = (kReach * (kWhole - kept * kept) + kWhole - 1u) / kWhole;
+  for (const std::int32_t x : {-margin, 320}) {
+    const std::uint32_t packet = core.mem_r32(battle_packets::kPacketCursor);
+    core.mem_w32(packet, 4u << 24u);
+    core.mem_w32(packet + 0x04u, 0xE1000040u); // the buffer less the tile
+    core.mem_w32(packet + 0x08u, 0x62000000u | step * 0x010101u);
+    core.mem_w32(packet + 0x0Cu, battle_packets::packXy(x, 0));
+    core.mem_w32(packet + 0x10u, battle_packets::packXy(margin, 240));
+    battle_packets::addPrim(core, bucket, packet);
+    core.mem_w32(battle_packets::kPacketCursor, packet + 0x14u);
+  }
+}
+
 } // namespace
 
 bool opaqueCardShown(const Core &core) {
-  const std::uint32_t gims = readGuest<4>(core, kGims);
-  if (gims == 0u) {
-    return false;
-  }
-  for (std::uint32_t index = 0; index < kGimCount; ++index) {
-    const std::uint32_t gim = gims + (index * kGimStride);
-    const std::uint32_t flags = readGuest<2>(core, gim + kGimFlags);
-    const bool visible = (flags & 1u) != 0u;
-    const std::uint32_t drawMode = (flags >> 3u) & 7u;
-    const std::uint32_t loadState = (flags >> 6u) & 7u;
-    const bool drawn = readGuest<1>(core, gim + kGimBrightness) != 0u || drawMode == kGimDrawModeFlicker;
-    if (visible && loadState == kGimLoaded && drawn &&
-        (readGuest<2>(core, gim + kGimBackground) != 0u || coversScreen(core, gim))) {
-      return true;
-    }
-  }
-  return false;
+  return anyGim(core, [&](std::uint32_t gim, const GimState &state) {
+    return state.shown && !state.mixing() &&
+           (readGuest<2>(core, gim + kGimBackground) != 0u || coversScreen(core, gim));
+  });
+}
+
+bool crossfading(const Core &core) {
+  return anyGim(core, [](std::uint32_t, const GimState &state) {
+    return state.mixing();
+  });
+}
+
+bool installBattleCards(Core &core) {
+  return dynarec::installNativeOverride(core, kAddCard, "Vagrant BATTLE card crossfade", fadeRoomOverride<kAddCard>) &&
+         dynarec::installNativeOverride(core, kMixCard, "Vagrant BATTLE card crossfade", fadeRoomOverride<kMixCard>);
 }
 
 } // namespace vagrant::battle_cards

@@ -21,6 +21,9 @@ public:
 
   void begin(Core &core, std::uint32_t startState);
   void advanceAfterField(Core &core);
+  // Debug route: in place of the running BATTLE, the call its last event script makes, which plays ENDING.PRG and
+  // jumps back into vs_main_execTitle on the title's own stack.
+  void showEnding(Core &core);
 
   ExecTitleTailState state() const {
     return state_;

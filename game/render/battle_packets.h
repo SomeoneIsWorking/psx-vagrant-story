@@ -12,7 +12,8 @@ namespace vagrant::battle_packets {
 
 inline constexpr std::uint32_t kPacketCursor = 0x1F800000u;
 inline constexpr std::uint32_t kOrderingTable = 0x1F800004u;
-inline constexpr std::uint32_t kViewMatrix = 0x1F800014u; // vs_Scratch.viewMatrix: 5 rotation words, then the translation
+inline constexpr std::uint32_t kViewMatrix =
+    0x1F800014u; // vs_Scratch.viewMatrix: 5 rotation words, then the translation
 
 // Resident libgte rcos/rsin.
 inline constexpr std::uint32_t kRcos = 0x80040F24u;
@@ -27,6 +28,10 @@ struct Projected {
   std::int32_t depth = 0;
   psx::gte::ProjectedVertex vertex; // SXY2 with the GTE's place
 };
+
+// The retail code never tests the packet buffer's end. Called between two drawers of the draw tail: once less than half
+// of the buffer is free, its packets move to the host and the next drawer starts at its front.
+void makeRoom(Core &c);
 
 // Links `packet` at the head of `bucket`, as AddPrim does.
 void addPrim(Core &c, std::uint32_t bucket, std::uint32_t packet);

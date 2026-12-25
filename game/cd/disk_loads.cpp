@@ -4,6 +4,8 @@
 #include "cd/native_file.h"
 #include "core.h"
 #include "execution/dynarec_dispatch.h"
+#include "render/vision_ring.h"
+#include "resumable_guest_call.h"
 #include "runtime/session.h"
 #include "save/card_slot_answer.h"
 
@@ -47,6 +49,7 @@ void readSectors(Core &core, std::uint32_t lba, std::uint32_t size, std::uint32_
   }
   if (published) {
     card_slot::install(core, destination);
+    vision_ring::install(core, destination);
   }
 }
 
@@ -105,7 +108,8 @@ bool anyPending(Core &core) {
 
 void processCdQueue(Core &core) {
   if (!diskTakesDirectRead(core)) {
-    dynarec::callOriginalToReturn(core, disk::kProcessCdQueue, "Vagrant _processCdQueue");
+    // Starting and ending an XA stream (the credits' music) waits VSync(3) in the disk state machine.
+    psx::cpu::callOriginalResumingToReturn(core, "Vagrant _processCdQueue", disk::kProcessCdQueue, core.r[31]);
     return;
   }
   const std::uint32_t frames = disk::kDisk + disk::kDiskFramesSinceLastRead;
@@ -127,7 +131,7 @@ void processCdQueue(Core &core) {
 
 void loadFile(Core &core) {
   if (!diskTakesDirectRead(core)) {
-    dynarec::callOriginalToReturn(core, disk::kDiskLoadFile, "Vagrant vs_main_diskLoadFile");
+    psx::cpu::callOriginalResumingToReturn(core, "Vagrant vs_main_diskLoadFile", disk::kDiskLoadFile, core.r[31]);
     return;
   }
   const std::uint32_t lba = core.r[4];

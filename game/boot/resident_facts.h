@@ -58,6 +58,8 @@ inline constexpr std::uint32_t kLoadTitlePrg = 0x80041F34u;
 
 // `_loadBattlePrg` 0x80041E4C reads BATTLE.PRG into overlay slot 0 and INITBTL.PRG into slot 1 through the CD queue.
 inline constexpr std::uint32_t kLoadBattlePrg = 0x80041E4Cu;
+// vs_main_showEndingAndReturnToTitle: loads ENDING.PRG over BATTLE, runs vs_ending_exec and jumps to vs_main_execTitle.
+inline constexpr std::uint32_t kShowEnding = 0x800424E4u;
 inline constexpr std::uint32_t kBattlePrgLba = 0x0000044Cu;
 inline constexpr std::uint32_t kBattlePrgSize = 0x0008D800u;
 inline constexpr std::uint32_t kInitBtlPrgLba = 0x00000567u;

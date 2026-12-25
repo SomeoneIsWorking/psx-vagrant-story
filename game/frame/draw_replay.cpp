@@ -4,9 +4,13 @@
 #include "execution/dynarec_dispatch.h"
 #include "frame/battle_draw_facts.h"
 #include "game.h"
+#include "gte_registers.h"
+#include "render/battle_packets.h"
 #include "runtime/session.h"
 
+#include <cmath>
 #include <lucent/log.h>
+#include <optional>
 
 namespace vagrant {
 namespace {
@@ -28,22 +32,30 @@ constexpr std::array<MotionField, 7> kCameraFields{{
 void drawTailOverride(Core *core) {
   DrawReplay &owner = session(*core).drawReplay;
   // The replay itself enters here.
-  if (!owner.frame().replaying()) {
+  if (const std::optional<float> t = owner.frame().replaying()) {
+    owner.blendZoom(*core, *t);
+  } else {
     owner.cuts().atDrawTail();
     owner.frame().beforeDraw(*core);
+    owner.keepZoom(*core);
   }
   dynarec::callOriginalToReturn(*core, battle_draw::kDrawTail, "Vagrant battle draw tail");
 }
 
 void modelPassOverride(Core *core) {
   DrawReplay &owner = session(*core).drawReplay;
+  battle_packets::makeRoom(*core);
   owner.actors().openPass(owner.frame().replaying());
   dynarec::callOriginalToReturn(*core, battle_draw::kModelPass, "Vagrant battle model pass");
   owner.actors().closePass();
 }
 
 void rootTransformOverride(Core *core) {
-  session(*core).drawReplay.actors().atRootTransform(*core, core->r[psx::cpu::kA0]);
+  ActorMotion &actors = session(*core).drawReplay.actors();
+  if (actors.passOpen()) {
+    battle_packets::makeRoom(*core);
+  }
+  actors.atRootTransform(*core, core->r[psx::cpu::kA0]);
   dynarec::callOriginalToReturn(*core, battle_draw::kRootTransform, "Vagrant model root transform");
 }
 
@@ -80,6 +92,16 @@ template <std::uint32_t Address> void realFrameOverride(Core *core) {
 
 DrawReplay::DrawReplay() : frame_(section_, tracks_) {
   tracks_[0] = {.name = "camera", .address = battle_draw::kCamera, .fields = kCameraFields};
+}
+
+void DrawReplay::keepZoom(Core &core) {
+  zoom_ = core.gte().readControl(psx::gte::kH);
+}
+
+void DrawReplay::blendZoom(Core &core, float t) const {
+  const auto from = static_cast<float>(zoom_);
+  const auto to = static_cast<float>(core.gte().readControl(psx::gte::kH));
+  core.gte().writeControl(psx::gte::kH, static_cast<std::uint32_t>(std::lround(from + (to - from) * t)));
 }
 
 bool DrawReplay::install(Core &core) {

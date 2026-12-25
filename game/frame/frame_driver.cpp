@@ -10,6 +10,7 @@
 
 #include <cstdlib>
 #include <lucent/log.h>
+#include <utility>
 
 namespace vagrant {
 namespace {
@@ -59,8 +60,8 @@ void FrameDriver::requireServices(const Services &services) {
   std::abort();
 }
 
-std::string FrameDriver::armWarp(std::size_t savePoint) {
-  return warp_.arm(savePoint);
+std::string FrameDriver::armWarp(const LocationWarp::Target &target, std::string name) {
+  return warp_.arm(target, std::move(name));
 }
 
 void FrameDriver::stepFrame(Core &core, std::uint32_t frame) {
