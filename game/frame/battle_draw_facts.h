@@ -12,6 +12,16 @@ inline constexpr std::uint32_t kPresent = 0x8007629Cu;
 // The texture animation step under func_8008AC78: each slot's counter, UV and CLUT steps and its MoveImage of the next
 // frame's texels; the real frame's work, which no in-between repeats.
 inline constexpr std::uint32_t kTextureAnimation = 0x80091B04u;
+// The resident sound driver's calls the tail makes: an effect of the program's own table (command 0x20) or of a loaded
+// bank (0x24), the stop of effects (0x21) and an effect's volume (0xA1). Each writes the command's parameters and gives
+// them to the driver at 0x80018C30, behind DisableEvent; no caller reads a result.
+inline constexpr std::uint32_t kPlayTableEffect = 0x8001217Cu;
+inline constexpr std::uint32_t kPlayBankEffect = 0x800121F0u;
+inline constexpr std::uint32_t kStopEffects = 0x80012288u;
+inline constexpr std::uint32_t kEffectVolume = 0x8001264Cu;
+// libgpu LoadImage(rect, pixels): a glowing model's colour table each tick, an effect's or an object's texture when it
+// is loaded. No caller in BATTLE reads its queue length.
+inline constexpr std::uint32_t kLoadImage = 0x800288FCu;
 // vs_scratch.camera; the sync derives its angles' vx and vy from position and lookAt.
 inline constexpr std::uint32_t kCamera = 0x1F800034u;
 // func_800BC2E8(op): the event camera's command; op & 0xF selects it.

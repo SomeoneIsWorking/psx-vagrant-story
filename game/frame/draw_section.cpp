@@ -10,7 +10,13 @@
 namespace vagrant {
 namespace {
 
-constexpr std::array<std::uint32_t, 1> kAppliedSteps{battle_draw::kTextureAnimation};
+// The real frame's work: what it uploads and sounds, no in-between uploads or sounds again.
+constexpr std::array<std::uint32_t, 6> kAppliedSteps{battle_draw::kTextureAnimation,
+                                                     battle_draw::kPlayTableEffect,
+                                                     battle_draw::kPlayBankEffect,
+                                                     battle_draw::kStopEffects,
+                                                     battle_draw::kEffectVolume,
+                                                     battle_draw::kLoadImage};
 
 } // namespace
 

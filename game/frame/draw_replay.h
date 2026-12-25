@@ -3,6 +3,7 @@
 #include "frame/actor_motion.h"
 #include "frame/draw_section.h"
 #include "frame/shot_cuts.h"
+#include "image_identity.h"
 #include "motion_set.h"
 #include "replay_frame.h"
 
@@ -33,6 +34,8 @@ public:
   // Installs the tail's entry, its texture animation step, the model root transform and the camera cut sites on the
   // BATTLE image just loaded.
   [[nodiscard]] static bool install(Core &core);
+  // Installs the resident program's sound and upload calls that a replay of the tail leaves to the real frame.
+  [[nodiscard]] static bool installResident(Core &core, psx::cpu::ImageIdentity residentImage);
 
 private:
   std::array<psx::present::MotionTrack, 1> tracks_;

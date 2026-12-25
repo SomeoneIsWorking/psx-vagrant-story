@@ -3,7 +3,7 @@ id: 0060
 title: BATTLE replay interpolation (S011)
 status: in-progress
 created: 2026-11-15
-updated: 2026-12-05
+updated: 2026-12-25
 ---
 
 # BATTLE replay interpolation (S011)
@@ -54,8 +54,9 @@ One iteration of its inner loop is one frame:
   (pad replay) are exactly those held intervals. `PSXPORT_DEBUG=vagrant-cut` logs each declaration.
 - On the New Game pan (camera track moving every tick), the background edge of each in-between lies at the midpoint
   of its neighbours to within a quarter native pixel on average. A paced run shows 0.5 logic tick per vblank on the
-  30 fps steps and 0.25 on the 15 fps ones. 25 of about 4400 intervals refuse: an object load's `LoadImage` and a
-  sound path's `DisableEvent` inside the tail.
+  30 fps steps and 0.25 on the 15 fps ones.
+- Sounds and uploads the tail starts (`kPlayTableEffect` to `kLoadImage` in `battle_draw_facts.h`) are the real frame's work too, so
+  replays skip them (issue 0074). They held about a quarter of the intervals of a fight.
 
 ## Open
 - Effects, billboards and the objects of the pass's second loop (`D_800F45E0`, `func_800B1A68`) draw at the newer

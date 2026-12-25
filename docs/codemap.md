@@ -37,7 +37,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `vagrant::DebugMenu` | `game/debug/debug_menu.*` | The title debug menu (psxport `TitleDebugMenu`): the warp catalogue (`save point N`) and `start <save point | prologue>` |
 | `LocationWarp` | `game/frame/location_warp.*` | The save point arrival: BATTLE's location transition `func_8007C694`, called as the Teleportation spell calls it |
 | facts | `game/frame/vsync_facts.h` | libetc `VSync` and the field counter it polls |
-| `DrawReplay` | `game/frame/draw_replay.*` | BATTLE's replay frame: the camera track, sampled at the draw tail's entry, the model pass's scope for `ActorMotion`, and the texture animation withheld from in-betweens |
+| `DrawReplay` | `game/frame/draw_replay.*` | BATTLE's replay frame: the camera track, sampled at the draw tail's entry, the model pass's scope for `ActorMotion`, and the steps withheld from in-betweens: the texture animation, the resident sound calls and LoadImage |
 | `DrawSection` | `game/frame/draw_section.*` | The draw tail `func_80069D78` to the present `func_8007629C`, whose DrawOTag follows its field wait |
 | `ActorMotion` | `game/frame/actor_motion.*` | BATTLE's models in an in-between: position, angles, root offset and joint angles recorded at `func_800B07DC` in the real model pass and blended there in replays |
 | `ShotCuts` | `game/frame/shot_cuts.h` | The event camera's placements and follow-camera switches, carried to the record that draws them as cuts |

@@ -71,8 +71,9 @@ void followCameraSwitchOverride(Core *core) {
   dynarec::callOriginalToReturn(*core, battle_draw::kFollowCameraSwitch, "Vagrant follow camera switch");
 }
 
-void textureAnimationOverride(Core *core) {
-  dynarec::callOriginalToReturn(*core, battle_draw::kTextureAnimation, "Vagrant battle texture animation");
+// The original; an owner only so that a replay can leave the call to the real frame (DrawSection).
+template <std::uint32_t Address> void realFrameOverride(Core *core) {
+  dynarec::callOriginalToReturn(*core, Address, "Vagrant step of the real frame");
 }
 
 } // namespace
@@ -83,8 +84,10 @@ DrawReplay::DrawReplay() : frame_(section_, tracks_) {
 
 bool DrawReplay::install(Core &core) {
   return dynarec::installNativeOverride(core, battle_draw::kDrawTail, "Vagrant battle draw tail", drawTailOverride) &&
-         dynarec::installNativeOverride(
-             core, battle_draw::kTextureAnimation, "Vagrant battle texture animation", textureAnimationOverride) &&
+         dynarec::installNativeOverride(core,
+                                        battle_draw::kTextureAnimation,
+                                        "Vagrant battle texture animation",
+                                        realFrameOverride<battle_draw::kTextureAnimation>) &&
          dynarec::installNativeOverride(
              core, battle_draw::kCameraCommand, "Vagrant event camera command", cameraCommandOverride) &&
          dynarec::installNativeOverride(
@@ -92,6 +95,18 @@ bool DrawReplay::install(Core &core) {
          dynarec::installNativeOverride(
              core, battle_draw::kRootTransform, "Vagrant model root transform", rootTransformOverride) &&
          dynarec::installNativeOverride(core, battle_draw::kModelPass, "Vagrant battle model pass", modelPassOverride);
+}
+
+bool DrawReplay::installResident(Core &core, psx::cpu::ImageIdentity residentImage) {
+  const auto install = [&core, residentImage](std::uint32_t address, const char *name, dynarec::Override function) {
+    return dynarec::installNativeOverride(core, address, name, function, residentImage);
+  };
+  using namespace battle_draw;
+  return install(kPlayTableEffect, "Vagrant sound effect of the table", realFrameOverride<kPlayTableEffect>) &&
+         install(kPlayBankEffect, "Vagrant sound effect of a bank", realFrameOverride<kPlayBankEffect>) &&
+         install(kStopEffects, "Vagrant stop of sound effects", realFrameOverride<kStopEffects>) &&
+         install(kEffectVolume, "Vagrant sound effect volume", realFrameOverride<kEffectVolume>) &&
+         install(kLoadImage, "Vagrant libgpu LoadImage", realFrameOverride<kLoadImage>);
 }
 
 } // namespace vagrant

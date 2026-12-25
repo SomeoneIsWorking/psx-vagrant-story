@@ -185,6 +185,10 @@ NativeOwnerRegistration installResidentNativeOwners(Core &core, psx::cpu::ImageI
     ++registration.refused;
     registration.refusedOwner = "Vagrant guest projection publication";
   }
+  if (!DrawReplay::installResident(core, residentImage)) {
+    ++registration.refused;
+    registration.refusedOwner = "Vagrant sound and upload steps of the draw tail";
+  }
   if (!registration) {
     lucent::error("vagrant-owners",
                   "resident native owners: installed {} of {} attempted leaf/leaves; {} refused, first "
