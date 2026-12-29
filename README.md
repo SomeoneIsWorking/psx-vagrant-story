@@ -75,7 +75,7 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.4.2, the current release:
+In v0.4.3, the current release:
 
 - **Nobody has confirmed a full playthrough of this version yet.** Every room loads and the credits play, but only the early areas
   have been played, so something later in the game may still break.
