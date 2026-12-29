@@ -29,7 +29,7 @@
 				<select-button toggle="widescreen" help="How the extra width is filled."><key>Widescreen</key><value></value></select-button>
 				<select-button toggle="ires" help="How finely the game is drawn. Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
 				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
-				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
+				<select-button toggle="visual_packs" help="Uses the installed picture packs."><key>Picture packs</key><value></value></select-button>
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
 			</pane>
 
@@ -37,11 +37,11 @@
 				<select-button adjust="title:right_stick_camera" help="The right stick turns and tilts the camera."><key>Right-stick camera</key><value></value></select-button>
 				<select-button adjust="title:map" help="The small map in the corner of the screen."><key>Small map</key><value></value></select-button>
 				<select-button adjust="title:ability_timing" help="Shows the moment to use a battle ability."><key>Ability timing</key><value></value></select-button>
-				<select-button adjust="title:weapon_status" help="Shows how each hit changes your weapon."><key>Weapon changes</key><value></value></select-button>
-				<select-button adjust="title:armor_status" help="Shows how each hit changes your armor."><key>Armor changes</key><value></value></select-button>
-				<select-button adjust="title:cursor_memory" help="The game's menus open on the row you left."><key>Menu memory</key><value></value></select-button>
+				<select-button adjust="title:weapon_status" help="Shows how each hit changes the weapon."><key>Weapon changes</key><value></value></select-button>
+				<select-button adjust="title:armor_status" help="Shows how each hit changes the armor."><key>Armor changes</key><value></value></select-button>
+				<select-button adjust="title:cursor_memory" help="The game's menus open on the last used row."><key>Menu memory</key><value></value></select-button>
 				<select-button adjust="title:information" help="Explains rows and items at the bottom of the game's menus."><key>Item information</key><value></value></select-button>
-				<select-button adjust="title:timed_puzzles" help="Block puzzles you have solved before run against the clock."><key>Timed puzzles</key><value></value></select-button>
+				<select-button adjust="title:timed_puzzles" help="Block puzzles already solved run against the clock."><key>Timed puzzles</key><value></value></select-button>
 				<div id="title_settings"></div>
 			</pane>
 
