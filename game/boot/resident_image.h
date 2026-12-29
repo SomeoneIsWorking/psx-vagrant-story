@@ -49,6 +49,7 @@ inline constexpr psx::host::TitleIdentity kTitleIdentity{
     .discEnvVar = "PSXPORT_VAGRANT_DISC",
     .discExecutablePath = kResidentImageName,
     .discCrc32 = "EB695A2E",
+    .firstRunPage = &psx::host::productFirstRunPage,
 };
 
 } // namespace vagrant

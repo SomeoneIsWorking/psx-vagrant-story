@@ -80,3 +80,4 @@ psxport_add_product(
   SOURCES game/product/catalog.cpp
   LIBRARIES vagrant_game
 )
+psxport_add_first_run_page(vagrant_port DIR assets/first_run)
