@@ -55,6 +55,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `OverlayImages` | `game/images/overlay_images.*` | TITLE/BATTLE/INITBTL and the effect plugins (`plugin_catalog.inc`, read at 0x800F9800) residency: authenticate, publish, retire the replaced generation |
 | transfers | `game/images/title_transfer.*`, `battle_transfer.*` | TITLE.PRG and BATTLE.PRG+INITBTL.PRG reads published as images |
 | `PadBuffers` | `game/input/pad_buffers.*` | `StockPadBuffers` at the PadInitDirect buffers, button bytes in this driver's order |
+| `stick_walk` | `game/input/stick_walk.*` | BATTLE's field movement `0x8006E7F0` gets a full push at the stick's angle, with the walk button held for a light one (psxport plan 0303) |
 | controls | `game/input/controls.*` | The keys, controller buttons and touch buttons of the game's actions (`docs/controls.md`, plan 0071), through `Runtime::keyLayout` and `touchLayout` |
 | stick camera | `game/camera/stick_camera.*`, `camera_facts.h` | The right stick and the mouse (`Pad::mouseLook`) on BATTLE's own camera angles: after `cameraOrbitInput` `0x8006E158` (yaw, room pitch range) and before `firstPersonLook` `0x8006EC7C` |
 | Options | `game/ui/options_menu.*`, `options_word.inc` | The title menu's Options (where Vibration stood) and Sound, and the pause menu's Options row, open the port's menu (`assets/menu`, plan 0072); the title's demo timer waits behind it |

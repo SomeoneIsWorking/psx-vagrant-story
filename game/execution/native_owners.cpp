@@ -11,6 +11,7 @@
 #include "frame/draw_replay.h"
 #include "images/battle_transfer.h"
 #include "images/title_transfer.h"
+#include "input/stick_walk.h"
 #include "render/battle_cards.h"
 #include "render/battle_cull.h"
 #include "render/battle_effects.h"
@@ -153,6 +154,10 @@ void installBattleNativeOwners(Core &core) {
   }
   if (!stick_camera::installStickCamera(core)) {
     lucent::error("vagrant-owners", "BATTLE camera orbit input and free look were not installed");
+    std::abort();
+  }
+  if (!stick_walk::install(core)) {
+    lucent::error("vagrant-owners", "BATTLE field movement was not installed");
     std::abort();
   }
   if (!DrawReplay::install(core)) {

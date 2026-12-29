@@ -41,6 +41,7 @@ public:
   ExecTitleTail execTitleTail{};
   DrawReplay drawReplay;
   psx::input::MouseTurn mouseTurn{}; // stick_camera's
+  bool stickWalks = true;            // stick_walk's: the push is light
   bool cardSlotBackingOut = false;   // card_slot's: the player left the saves, so the menu closes
   // Last: it holds references to the owners above.
   TitleState titleState;
