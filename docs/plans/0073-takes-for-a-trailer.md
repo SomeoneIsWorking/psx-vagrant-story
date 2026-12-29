@@ -58,6 +58,3 @@ They show the port after v0.4.0: issue 0074 and psxport's issues 0296 and 0207 a
 ## After this
 
 The port is released first; then psxport's plan 0294 cuts the trailer from these takes.
-
-`tools/trailer.py` steered the player by scripted button presses and was removed on 2026-12-30: nothing simulates a press (psxport issue
-0326). The next takes come from the title's own demos and from commands. What follows is how the first ones were made.
