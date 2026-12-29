@@ -7,6 +7,8 @@
 #include "render/battle_cull.h"
 #include "render/battle_packets.h"
 
+#include <lucent/log.h>
+
 #include <algorithm>
 #include <cstdint>
 #include <cstdlib>
@@ -38,6 +40,12 @@ inline constexpr std::uint32_t kGimDrawModeFlicker = 2u; // func_800CCA90 draws 
 // texture page, 64 columns at a time.
 inline constexpr std::uint32_t kGimDrawModeAdd = 1u;
 inline constexpr std::uint32_t kGimDrawModeMix = 3u;
+inline constexpr std::uint32_t kDrawCard = 0x800CBBCCu; // (gim, clut, ot)
+inline constexpr std::uint32_t kDrawSemi = 0x800F51C8u; // D_800F51C8: the passes' semi-transparency, over a command
+inline constexpr std::uint32_t kWipeCard = 0x800CC204u; // (gim, clut, ot), draw mode 2
+inline constexpr std::uint32_t kGimSlot = 0x2u;         // u8, the picture's first texture page, from page 2
+inline constexpr std::uint32_t kGimWidths = 0x18u;      // u16[240]: how far each line's torn edge runs in a whole wipe
+inline constexpr std::uint32_t kGimScaleOne = 0x1000u;
 inline constexpr std::uint32_t kGimFullBrightness = 128u;
 inline constexpr std::uint32_t kAddCard = 0x800CC128u; // (gim, clut, ot)
 inline constexpr std::uint32_t kMixCard = 0x800CC600u; // (gim, clut, ot)
@@ -71,6 +79,29 @@ template <typename Test> bool anyGim(const Core &core, Test test) {
     }
   }
   return false;
+}
+
+std::uint32_t backgroundColour(std::uint32_t background, std::uint32_t brightness) {
+  const auto channel = [&](std::uint32_t shift) {
+    return ((background >> shift & 0x1Fu) << 3u) * brightness / kGimFullBrightness;
+  };
+  return channel(0) | channel(5) << 8u | channel(10) << 16u;
+}
+
+void addTile(Core &core,
+             std::uint32_t bucket,
+             std::uint32_t command,
+             std::int32_t x,
+             std::int32_t y,
+             std::int32_t width,
+             std::int32_t height) {
+  const std::uint32_t packet = core.mem_r32(battle_packets::kPacketCursor);
+  core.mem_w32(packet, 3u << 24u);
+  core.mem_w32(packet + 0x04u, command);
+  core.mem_w32(packet + 0x08u, battle_packets::packXy(x, y));
+  core.mem_w32(packet + 0x0Cu, battle_packets::packXy(width, height));
+  battle_packets::addPrim(core, bucket, packet);
+  core.mem_w32(battle_packets::kPacketCursor, packet + 0x10u);
 }
 
 // The picture leaves nothing of the 320x240 screen open.
@@ -123,12 +154,110 @@ template <std::uint32_t Pass> void fadeRoomOverride(Core *host) {
   }
 }
 
+// A card with a background colour paints it around its picture, 320 columns wide: the same colour goes on over the
+// margins. A mixing card's margins are fadeRoomOverride's.
+void drawCardOverride(Core *host) {
+  Core &core = *host;
+  const std::uint32_t gim = core.r[4];
+  const std::uint32_t bucket = core.r[6];
+  dynarec::callOriginalToReturn(core, kDrawCard, "Vagrant BATTLE card");
+  const std::uint32_t background = readGuest<2>(core, gim + kGimBackground);
+  const std::int32_t margin = battle_cull::canvasMargin(core);
+  if (margin == 0 || background == 0u || gimState(core, gim).mixing()) {
+    return;
+  }
+  const std::uint32_t brightness = readGuest<1>(core, gim + kGimBrightness);
+  const std::uint32_t command = (core.mem_r8(kDrawSemi) + 48u) << 25u | backgroundColour(background, brightness);
+  for (const std::int32_t x : {-margin, 320}) {
+    addTile(core, bucket, command, x, 0, margin, 240);
+  }
+}
+
+// func_800CC204: a torn edge crosses the screen, line by line, and lays the card over the scene (scale up to 1:1) or
+// takes it off (past it), from the left or, with a brightness, from the right. The edge crosses the whole canvas in the
+// same time; the picture keeps its place and the card's background goes on beside it.
+void wipeCardOverride(Core *host) {
+  Core &core = *host;
+  const std::uint32_t gim = core.r[4];
+  const std::uint32_t clut = core.r[5];
+  const std::uint32_t bucket = core.r[6];
+  const std::int32_t margin = battle_cull::canvasMargin(core);
+  const std::uint32_t scale = readGuest<2>(core, gim + kGimScale) & 0x3FFFu;
+  const std::uint32_t background = readGuest<2>(core, gim + kGimBackground);
+  if (margin == 0 || scale == kGimScaleOne || background == 0u) {
+    dynarec::callOriginalToReturn(core, kWipeCard, "Vagrant BATTLE card wipe");
+    return;
+  }
+  const bool entering = scale < kGimScaleOne;
+  const bool fromRight = readGuest<1>(core, gim + kGimBrightness) != 0u;
+  const std::uint32_t progress = entering ? scale : scale - kGimScaleOne;
+  const std::int32_t canvas = 320 + margin * 2;
+  const std::uint32_t command = 0x60000000u | backgroundColour(background, kGimFullBrightness);
+  const std::uint32_t depth = readGuest<2>(core, gim + kGimFlags) >> 2u & 1u; // 4 or 8 bits per texel
+  const std::uint32_t page = readGuest<1>(core, gim + kGimSlot) - 18u;
+  for (std::int32_t y = 0; y < 240; ++y) {
+    const auto line = static_cast<std::uint32_t>(y);
+    const std::uint32_t reach =
+        readGuest<2>(core, gim + kGimWidths + line * 2u) + static_cast<std::uint32_t>(margin) * 2u;
+    const std::int32_t edge = std::min(static_cast<std::int32_t>(reach * progress >> 12u), canvas);
+    // The card's columns of this line: what the edge has covered, or what it has left.
+    std::int32_t left = -margin;
+    std::int32_t right = 320 + margin;
+    if (entering) {
+      (fromRight ? left : right) = fromRight ? right - edge : left + edge;
+    } else {
+      (fromRight ? right : left) = fromRight ? right - edge : left + edge;
+    }
+    if (left >= right) {
+      continue;
+    }
+    for (std::int32_t column = 0; column < 5; ++column) {
+      const std::int32_t start = std::max(left, column * 64);
+      const std::int32_t end = std::min(right, (column + 1) * 64);
+      const std::uint32_t tile =
+          readGuest<2>(core, gim + kGimTiles + (line / 15u * 5u + static_cast<std::uint32_t>(column)) * 2u);
+      if (start >= end || tile == 0u) {
+        continue;
+      }
+      const std::uint32_t texel = ((tile & 3u) * 64u + (static_cast<std::uint32_t>(start) & 0x3Fu)) |
+                                  ((tile >> 2u & 0x1Fu) * 15u + line % 15u) << 8u;
+      const std::uint32_t packet = core.mem_r32(battle_packets::kPacketCursor);
+      core.mem_w32(packet, 5u << 24u);
+      // Page (page + tile >> 8) of the VRAM's lower half, added when the texel asks for it.
+      core.mem_w32(packet + 0x04u, 0xE1000000u | depth << 7u | 1u << 5u | 1u << 4u | ((page + (tile >> 8u)) & 0xFu));
+      core.mem_w32(packet + 0x08u, 0x64808080u);
+      core.mem_w32(packet + 0x0Cu, battle_packets::packXy(start, y));
+      core.mem_w32(packet + 0x10u, texel | clut);
+      core.mem_w32(packet + 0x14u, battle_packets::packXy(end - start, 1));
+      battle_packets::addPrim(core, bucket, packet);
+      core.mem_w32(battle_packets::kPacketCursor, packet + 0x18u);
+    }
+    // Under the picture, for the line is linked in front of what was linked before it.
+    addTile(core, bucket, command, left, y, right - left, 1);
+  }
+}
+
 } // namespace
 
 bool opaqueCardShown(const Core &core) {
   return anyGim(core, [&](std::uint32_t gim, const GimState &state) {
-    return state.shown && !state.mixing() &&
-           (readGuest<2>(core, gim + kGimBackground) != 0u || coversScreen(core, gim));
+    const bool still =
+        state.shown && !state.mixing() && readGuest<2>(core, gim + kGimBackground) == 0u && coversScreen(core, gim);
+    if (state.shown) {
+      lucent::debug("cards",
+                    "card 0x{:X} mode {} brightness {} background 0x{:X} {}x{} scale 0x{:X} at {},{}{}",
+                    gim,
+                    state.drawMode,
+                    state.brightness,
+                    readGuest<2>(core, gim + kGimBackground),
+                    readGuest<1>(core, gim + kGimColumns),
+                    readGuest<1>(core, gim + kGimRows),
+                    readGuest<2>(core, gim + kGimScale),
+                    static_cast<std::int16_t>(readGuest<2>(core, gim + kGimX)),
+                    static_cast<std::int16_t>(readGuest<2>(core, gim + kGimY)),
+                    still ? ": 4:3" : "");
+    }
+    return still;
   });
 }
 
@@ -139,7 +268,9 @@ bool crossfading(const Core &core) {
 }
 
 bool installBattleCards(Core &core) {
-  return dynarec::installNativeOverride(core, kAddCard, "Vagrant BATTLE card crossfade", fadeRoomOverride<kAddCard>) &&
+  return dynarec::installNativeOverride(core, kDrawCard, "Vagrant BATTLE card", drawCardOverride) &&
+         dynarec::installNativeOverride(core, kWipeCard, "Vagrant BATTLE card wipe", wipeCardOverride) &&
+         dynarec::installNativeOverride(core, kAddCard, "Vagrant BATTLE card crossfade", fadeRoomOverride<kAddCard>) &&
          dynarec::installNativeOverride(core, kMixCard, "Vagrant BATTLE card crossfade", fadeRoomOverride<kMixCard>);
 }
 

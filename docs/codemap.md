@@ -64,7 +64,7 @@ Frame loop: owned. Each step begins at `psx::frame::LogicFrame::begin`, commits 
 | `TitleSplashPhase` | `game/render/title_splash.*` | The publisher/developer splash, one host field per retail VSync |
 | `BattleProjectionOwner` | `game/render/battle_projection.*` | Observes the four resident SDK leaves that publish the 4:3 viewport |
 | battle cull | `game/render/battle_cull.*` | BATTLE's room quad reject `0x80098014`, widened by the canvas margin |
-| battle cards | `game/render/battle_cards.*` | Reads BATTLE's GIM cards (`gims` `0x800EB9BC`): an opaque card on screen holds the aspect at 4:3; the crossfades `0x800CC128` and `0x800CC600` darken the margins with the middle |
+| battle cards | `game/render/battle_cards.*` | BATTLE's GIM cards (`gims` `0x800EB9BC`): a card's background colour and its torn-edge wipe go on over the wide margins; a card whose picture fills the screen with no background holds the aspect at 4:3; the crossfades `0x800CC128` and `0x800CC600` darken the margins with the middle |
 | vision ring | `game/render/vision_ring.*` | SCREFF2's white ring `0x800F9FB8`, to the wide picture's corners |
 | motion blur | `game/render/motion_blur.*` | BATTLE's blur `0x8007D734`: the last picture, turned and scaled, carried on into the margins |
 | battle menu | `game/render/battle_menu.*` | `vs_battle_menuState.currentMenu` `0x800F51C0`: a MENU?.PRG screen (menu 1..0x1E) is up, so `AspectPolicy` holds 4:3; the command list (menu 0) stays widened |
