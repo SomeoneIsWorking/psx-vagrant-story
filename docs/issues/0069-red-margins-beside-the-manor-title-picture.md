@@ -1,7 +1,7 @@
 ---
 id: 0069
 title: Dark red margins beside the manor's title picture
-status: fixed
+status: resolved
 created: 2026-12-22
 updated: 2026-12-23
 ---

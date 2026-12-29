@@ -1,7 +1,7 @@
 ---
 id: 0064
 title: Right-stick free look slower than the left stick
-status: fixed
+status: resolved
 created: 2026-12-16
 ---
 

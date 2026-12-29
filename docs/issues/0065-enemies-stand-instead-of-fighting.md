@@ -1,7 +1,7 @@
 ---
 id: 0065
 title: Enemies stand instead of fighting
-status: fixed
+status: resolved
 created: 2026-12-22
 updated: 2026-12-22
 ---

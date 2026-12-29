@@ -1,7 +1,7 @@
 ---
 id: 0063
 title: No audio in game
-status: fixed
+status: resolved
 created: 2026-12-16
 ---
 
