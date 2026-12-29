@@ -18,7 +18,7 @@
 				<select-button open="sound" help="Stereo or mono."><key>Sound</key></select-button>
 				<select-button open="controls" help="What each key and button does."><key>Controls</key></select-button>
 				<select-button open="saves" help="Quick saves, apart from the game's own."><key>Saves</key></select-button>
-				<select-button open="more" help="Debug tools and about this build."><key>More</key></select-button>
+				<select-button open="more" help="About this build, and newer versions."><key>More</key></select-button>
 				<select-button action="close" help="Back to the game."><key>Return</key></select-button>
 				<select-button action="quit" help="Closes the game. Anything since the last save is lost."><key>Quit game</key></select-button>
 			</pane>
@@ -30,15 +30,7 @@
 				<select-button toggle="ires" help="How finely the game is drawn. Higher is sharper and costs more."><key>Resolution</key><value></value></select-button>
 				<select-button toggle="fps60" help="Draws the frames in between, so motion is twice as smooth."><key>60 fps</key><value></value></select-button>
 				<select-button toggle="visual_packs" help="Uses the picture packs you have added."><key>Picture packs</key><value></value></select-button>
-				<select-button open="shapes" help="How edges, depth and textures are drawn."><key>Shapes and textures</key></select-button>
-				<div id="video_readout" class="readout"></div>
-			</pane>
-
-			<pane id="shapes" title="Shapes">
 				<select-button toggle="smooth_geometry" help="Rounds off the corners of curved shapes."><key>Smooth shapes</key><value></value></select-button>
-				<select-button toggle="steady_vertices" help="Stops edges from wobbling as things move."><key>Steady edges</key><value></value></select-button>
-				<select-button toggle="perspective" help="Stops textures from bending."><key>Straight textures</key><value></value></select-button>
-				<select-button toggle="depth" help="Near things always cover far things."><key>True depth</key><value></value></select-button>
 			</pane>
 
 			<pane id="gameplay" title="Gameplay">
@@ -81,6 +73,7 @@
 			</pane>
 
 			<pane id="debug" title="Debug">
+				<div id="video_readout" class="readout"></div>
 				<div id="debug_status" class="readout"></div>
 				<div id="title_debug"></div>
 			</pane>
