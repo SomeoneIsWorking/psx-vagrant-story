@@ -6,7 +6,7 @@
   "inputs": [
     {
       "id": "game",
-      "label": "Your Vagrant Story disc (.chd)",
+      "label": "Vagrant Story disc (.chd)",
       "help": "A .chd image of the original PlayStation disc of Vagrant Story.",
       "formats": [
         {
