@@ -10,3 +10,4 @@ Terminal=false
 Categories=Game;RolePlaying;
 Keywords=Vagrant Story;PlayStation;RPG;Port;
 StartupNotify=true
+X-Psxport-Updates=true

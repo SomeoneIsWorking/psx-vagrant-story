@@ -12,7 +12,9 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 - **Smoother motion.** The original runs at 15 to 30 fps; frames in between are drawn from the game's own movement.
 - **Right-stick or mouse camera** that turns and tilts; the right stick also looks around in first person. Both can be inverted.
 - **Walking with the stick.** Ashley goes where the stick points, at any angle, and walks slowly on a light push.
-- **Sharper picture.** 3D is drawn at up to 8 times the original resolution.
+- **Sharper picture.** 3D is drawn at up to 8 times the original resolution, and walls and floors do not bend or swim.
+- **HD textures.** Reads texture packs made for DuckStation or Beetle PSX HW, from a folder or a `.zip`: choose one under Options, Picture,
+  HD textures, or drop it on the window. No pack comes with the port.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **One Options menu in the game's look**, with the picture, sound, controls and the game's own settings in it.
 - **Quick save and quick load** with F5 and F9, apart from the game's own saves.
@@ -75,10 +77,11 @@ Every key and button can be changed in the menu, under Controls. A touch screen 
 
 ## Known problems
 
-In v0.4.3, the current release:
+In v0.5.0, the current release:
 
 - **Nobody has confirmed a full playthrough of this version yet.** Every room loads and the credits play, but only the early areas
   have been played, so something later in the game may still break.
+- HD textures have been tried only with small test packs. Images in `.webp` or `.dds` and archives in `.7z` or `.rar` are not read.
 - There is no autosave yet; save at the game's own save points, or with quick save (F5).
 - Quick saves have not been tried in a scene.
 - The touch controls have been tried only on a PC, not on a real touch screen.
@@ -86,6 +89,10 @@ In v0.4.3, the current release:
 
 Press B in the game to save a report of what went wrong, or [open an
 issue](https://github.com/SomeoneIsWorking/psx-vagrant-story/issues).
+
+## Thanks
+
+To 0Lux0 on GitHub, who asked for HD textures.
 
 ## For developers
 
