@@ -18,6 +18,9 @@ Play *Vagrant Story* on your PC, from your own PlayStation disc.
 - **No waiting for the disc.** The game's own loading waits are cut short.
 - **One Options menu in the game's look**, with the picture, sound, controls and the game's own settings in it.
 - **Quick save and quick load** with F5 and F9, apart from the game's own saves.
+- **Battle abilities on keys of their own,** 1, 2 and 3.
+- **Speed up.** The game runs two, three or four times as fast while a key is held.
+- **Touch controls** with buttons made for the game, shown at the first touch.
 
 ## What you need
 
