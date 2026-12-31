@@ -67,6 +67,7 @@
 			</pane>
 
 			<pane id="more" title="More">
+				<select-button action="report_problem" help="Saves a report to attach to a GitHub issue."><key>Report a problem</key></select-button>
 				<select-button action="return_to_selector" help="Leave this game and choose another."><key>Choose another game</key></select-button>
 				<select-button open="debug" help="Warps and tools for looking around."><key>Debug</key></select-button>
 				<select-button open="about_page" help="Which game and build this is."><key>About</key></select-button>
